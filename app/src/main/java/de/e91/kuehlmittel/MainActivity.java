@@ -78,9 +78,9 @@ public class MainActivity extends Activity {
         statusText.setPadding(dp(12), dp(10), dp(12), dp(10));
         statusText.setBackgroundColor(0xFFEFEFEF);
 
-        header("1. OBD-Adapter");
+        header("1. OBD adapter");
         transportGroup = new RadioGroup(this);
-        String[] labels = {"Bluetooth (klassisch, z. B. OBDLink, ELM327)", "Bluetooth LE (z. B. Veepeak BLE, vLinker)", "WLAN-Adapter"};
+        String[] labels = {"Bluetooth (classic, e.g. OBDLink, ELM327)", "Bluetooth LE (e.g. Veepeak BLE, vLinker)", "Wi-Fi adapter"};
         for (int i = 0; i < 3; i++) {
             RadioButton rb = new RadioButton(this);
             rb.setId(100 + i);
@@ -95,18 +95,18 @@ public class MainActivity extends Activity {
         });
         root.addView(transportGroup);
         adapterText = text("", 14);
-        button("Adapter auswählen", v -> chooseAdapter());
+        button("Choose adapter", v -> chooseAdapter());
 
-        header("2. Anzeige");
-        text("Warnung (rot + Warnton) ab °C:", 14);
+        header("2. Display");
+        text("Warning (red + beep) from °C:", 14);
         warnEdit = new EditText(this);
         warnEdit.setInputType(InputType.TYPE_CLASS_NUMBER);
         warnEdit.setText(String.valueOf(p.getInt(Prefs.WARN, 105)));
         root.addView(warnEdit);
-        text("Größe:", 14);
+        text("Size:", 14);
         sizeGroup = new RadioGroup(this);
         sizeGroup.setOrientation(RadioGroup.HORIZONTAL);
-        String[] sizes = {"Klein", "Mittel", "Groß"};
+        String[] sizes = {"Small", "Medium", "Large"};
         for (int i = 0; i < 3; i++) {
             RadioButton rb = new RadioButton(this);
             rb.setId(200 + i);
@@ -116,10 +116,10 @@ public class MainActivity extends Activity {
         sizeGroup.check(200 + p.getInt(Prefs.SIZE, 1));
         sizeGroup.setOnCheckedChangeListener((g, id) -> p.edit().putInt(Prefs.SIZE, id - 200).apply());
         root.addView(sizeGroup);
-        text("Textgröße (nur die Schrift, unabhängig von der Größe oben):", 14);
+        text("Text size (only the text, independent of the size above):", 14);
         RadioGroup textGroup = new RadioGroup(this);
         textGroup.setOrientation(RadioGroup.HORIZONTAL);
-        String[] texts = {"Klein", "Normal", "Groß", "Sehr groß"};
+        String[] texts = {"Small", "Normal", "Large", "Extra large"};
         for (int i = 0; i < 4; i++) {
             RadioButton rb = new RadioButton(this);
             rb.setId(500 + i);
@@ -132,7 +132,7 @@ public class MainActivity extends Activity {
         text("Design:", 14);
         RadioGroup styleGroup = new RadioGroup(this);
         styleGroup.setOrientation(RadioGroup.HORIZONTAL);
-        String[] styles = {"Standard (Zahlen)", "Rundinstrumente (Gauge)"};
+        String[] styles = {"Standard (numbers)", "Gauges"};
         for (int i = 0; i < 2; i++) {
             RadioButton rb = new RadioButton(this);
             rb.setId(400 + i);
@@ -142,9 +142,9 @@ public class MainActivity extends Activity {
         styleGroup.check(400 + p.getInt(Prefs.STYLE, 0));
         styleGroup.setOnCheckedChangeListener((g, id) -> p.edit().putInt(Prefs.STYLE, id - 400).apply());
         root.addView(styleGroup);
-        text("Anordnung:", 14);
+        text("Layout:", 14);
         RadioGroup layoutGroup = new RadioGroup(this);
-        String[] layouts = {"Klassisch (Kühlmittel groß, Rest klein darunter)", "Nebeneinander (alle Werte gleich groß)", "Untereinander (alle Werte gleich groß)"};
+        String[] layouts = {"Classic (coolant large, the rest small below)", "Side by side (all values the same size)", "Stacked (all values the same size)"};
         for (int i = 0; i < 3; i++) {
             RadioButton rb = new RadioButton(this);
             rb.setId(300 + i);
@@ -154,43 +154,43 @@ public class MainActivity extends Activity {
         layoutGroup.check(300 + p.getInt(Prefs.LAYOUT, 0));
         layoutGroup.setOnCheckedChangeListener((g, id) -> p.edit().putInt(Prefs.LAYOUT, id - 300).apply());
         root.addView(layoutGroup);
-        text("Werte und Reihenfolge (Haken = anzeigen, Pfeile = verschieben):", 14);
+        text("Values and order (tick = show, arrows = move):", 14);
         valuesBox = new LinearLayout(this);
         valuesBox.setOrientation(LinearLayout.VERTICAL);
         root.addView(valuesBox);
         renderValues();
-        text("Fehlerspeicher: zeigt die Anzahl der abgasrelevanten Fehler im Motorsteuergerät (OBD). „MKL“ = Motorkontrollleuchte an. Fehler anderer Steuergeräte (Airbag, ABS …) und alle Details liest du weiter mit BimmerLink.", 13);
-        text("Liefert dein Motor einen Wert nicht, zeigt das Overlay dafür „n. v.“.", 13);
-        beepBox = check("Warnton bei Überschreitung", p.getBoolean(Prefs.BEEP, true));
-        autostartBox = check("Beim Hochfahren des Radios automatisch starten", p.getBoolean(Prefs.AUTOSTART, true));
-        demoBox = check("Demo-Modus (ohne Auto testen)", p.getBoolean(Prefs.DEMO, false));
+        text("Fault memory: shows the number of emission-related faults stored in the engine control unit (OBD). \"MIL\" = check engine light on. Faults of other control units (airbag, ABS …) and all details still need a full diagnostic app.", 13);
+        text("If your engine does not provide a value, the overlay shows \"n/a\".", 13);
+        beepBox = check("Beep when the limit is exceeded", p.getBoolean(Prefs.BEEP, true));
+        autostartBox = check("Start automatically when the radio boots", p.getBoolean(Prefs.AUTOSTART, true));
+        demoBox = check("Demo mode (test without a car)", p.getBoolean(Prefs.DEMO, false));
 
-        header("3. Starten");
-        overlayPermBtn = button("Berechtigung „Über anderen Apps einblenden“ erteilen", v -> requestOverlayPermission());
-        button("Overlay starten / neu starten", v -> startOverlay());
+        header("3. Start");
+        overlayPermBtn = button("Grant \"Display over other apps\" permission", v -> requestOverlayPermission());
+        button("Start / restart overlay", v -> startOverlay());
         button("Overlay beenden", v -> { save(); p.edit().putBoolean(Prefs.USER_STOPPED, true).apply(); stopService(new Intent(this, OverlayService.class)); });
 
-        header("4. Zuverlässiger Autostart");
+        header("4. Reliable autostart");
         accessText = text("", 14);
-        button("Bedienungshilfe „OBD PiP Autostart“ einschalten", v -> {
+        button("Turn on accessibility service \"OBD PiP Autostart\"", v -> {
             try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
-            catch (Exception e) { toast("Bitte in den Einstellungen unter Bedienungshilfen einschalten"); }
+            catch (Exception e) { toast("Please turn it on in Settings under Accessibility"); }
         });
 
         header("5. Update");
         updateText = text("", 14);
-        updateAuto = check("Einmal am Tag automatisch nach Updates suchen", p.getBoolean(Prefs.AUTO_UPDATE, true));
-        button("Nach Updates suchen", v -> checkUpdate());
-        installBtn = button("Update installieren", v -> installUpdate());
+        updateAuto = check("Check for updates automatically once a day", p.getBoolean(Prefs.AUTO_UPDATE, true));
+        button("Check for updates", v -> checkUpdate());
+        installBtn = button("Install update", v -> installUpdate());
         installBtn.setVisibility(View.GONE);
         notesText = text("", 13);
         notesText.setVisibility(View.GONE);
 
-        header("Bedienung");
-        text("• Overlay verschieben: gedrückt halten und ziehen\n"
-                + "• Kurz antippen: Pause – der Adapter wird freigegeben, z. B. für BimmerLink. Nochmal antippen: weiter\n"
-                + "• Lange drücken: diese Einstellungen öffnen\n"
-                + "• Farben: blau < 70 °C, grün normal, orange kurz vor der Warnschwelle, rot ab Warnschwelle", 14);
+        header("How to use");
+        text("• Move the overlay: press and drag\n"
+                + "• Tap: pause – frees the adapter, e.g. for BimmerLink. Tap again: resume\n"
+                + "• Long press: open these settings\n"
+                + "• Colours: blue < 70 °C, green normal, orange close to the warning limit, red from the warning limit", 14);
 
         requestRuntimePermissions();
     }
@@ -231,12 +231,12 @@ public class MainActivity extends Activity {
 
     private static final java.util.Map<String, String[]> VALUES = new java.util.HashMap<>();
     static {
-        VALUES.put("cool", new String[]{"Kühlmitteltemperatur (immer an)", null});
-        VALUES.put("volt", new String[]{"Batteriespannung (V)", Prefs.SHOW_VOLT});
-        VALUES.put("boost", new String[]{"Ladedruck (bar)", Prefs.SHOW_BOOST});
-        VALUES.put("iat", new String[]{"Ansauglufttemperatur (°C)", Prefs.SHOW_IAT});
-        VALUES.put("rpm", new String[]{"Drehzahl (U/min)", Prefs.SHOW_RPM});
-        VALUES.put("dtc", new String[]{"Fehlerspeicher Motor (Anzahl)", Prefs.SHOW_DTC});
+        VALUES.put("cool", new String[]{"Coolant temperature (always on)", null});
+        VALUES.put("volt", new String[]{"Battery voltage (V)", Prefs.SHOW_VOLT});
+        VALUES.put("boost", new String[]{"Boost (bar)", Prefs.SHOW_BOOST});
+        VALUES.put("iat", new String[]{"Intake air temperature (°C)", Prefs.SHOW_IAT});
+        VALUES.put("rpm", new String[]{"RPM", Prefs.SHOW_RPM});
+        VALUES.put("dtc", new String[]{"Engine fault memory (count)", Prefs.SHOW_DTC});
     }
 
     /** Liste der Werte: an/aus und Reihenfolge mit ▲/▼. */
@@ -297,18 +297,18 @@ public class MainActivity extends Activity {
     }
 
     private void refresh() {
-        statusText.setText((OverlayService.running ? "● Läuft: " : "○ ") + OverlayService.status);
+        statusText.setText((OverlayService.running ? "● Running: " : "○ ") + OverlayService.status);
         String t = p.getString(Prefs.TRANSPORT, "classic");
         String a = p.getString(Prefs.ADDRESS, "");
-        if ("wifi".equals(t)) adapterText.setText("Adresse: " + (a.isEmpty() ? "192.168.0.10:35000 (Standard)" : a));
-        else adapterText.setText(a.isEmpty() ? "Noch kein Adapter gewählt" : "Gewählt: " + p.getString(Prefs.NAME, "") + " (" + a + ")");
+        if ("wifi".equals(t)) adapterText.setText("Address: " + (a.isEmpty() ? "192.168.0.10:35000 (default)" : a));
+        else adapterText.setText(a.isEmpty() ? "No adapter chosen yet" : "Chosen: " + p.getString(Prefs.NAME, "") + " (" + a + ")");
         boolean canDraw = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this);
         overlayPermBtn.setVisibility(canDraw ? View.GONE : View.VISIBLE);
         String st = !Updater.installStatus.isEmpty() ? Updater.installStatus : updateState;
-        updateText.setText("Installierte Version: " + Updater.installed(this) + (st.isEmpty() ? "" : "\n" + st));
+        updateText.setText("Installed version: " + Updater.installed(this) + (st.isEmpty() ? "" : "\n" + st));
         accessText.setText(StartService.isEnabled(this)
-                ? "✓ Eingeschaltet – das Overlay startet nach jedem Hochfahren von selbst."
-                : "Manche Radios blockieren den normalen Autostart. Schalte dafür unter Einstellungen → Bedienungshilfen den Dienst „OBD PiP Autostart“ ein. Android startet ihn bei jedem Hochfahren selbst.");
+                ? "✓ On – the overlay starts by itself after every boot."
+                : "Some radios block the normal autostart. For those, turn on the service \"OBD PiP Autostart\" in Settings → Accessibility. Android starts it by itself at every boot.");
     }
 
     private void save() {
@@ -343,7 +343,7 @@ public class MainActivity extends Activity {
         try {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
         } catch (Exception e) {
-            Toast.makeText(this, "Bitte in den Android-Einstellungen unter Apps → OBD PiP „Über anderen Apps einblenden“ erlauben", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Please allow \"Display over other apps\" in the Android settings under Apps → OBD PiP", Toast.LENGTH_LONG).show();
         }
     }
 
@@ -364,12 +364,12 @@ public class MainActivity extends Activity {
         String t = TRANSPORTS[transportGroup.getCheckedRadioButtonId() - 100];
         if ("wifi".equals(t)) { chooseWifi(); return; }
         BluetoothAdapter ba = BluetoothAdapter.getDefaultAdapter();
-        if (ba == null) { toast("Dieses Gerät hat kein Bluetooth"); return; }
-        if (!ba.isEnabled()) { toast("Bitte zuerst Bluetooth einschalten"); return; }
+        if (ba == null) { toast("This device has no Bluetooth"); return; }
+        if (!ba.isEnabled()) { toast("Please turn on Bluetooth first"); return; }
         try {
             if ("ble".equals(t)) chooseBle(ba); else chooseClassic(ba);
         } catch (SecurityException e) {
-            toast("Bluetooth-Berechtigung fehlt – bitte erlauben");
+            toast("Bluetooth permission missing – please allow it");
             requestRuntimePermissions();
         }
     }
@@ -378,19 +378,19 @@ public class MainActivity extends Activity {
         Set<BluetoothDevice> bonded = ba.getBondedDevices();
         final List<BluetoothDevice> list = new ArrayList<>(bonded);
         if (list.isEmpty()) {
-            toast("Keine gekoppelten Geräte. Adapter zuerst in den Bluetooth-Einstellungen koppeln (PIN meist 1234 oder 0000).");
+            toast("No paired devices. Pair the adapter in the Bluetooth settings first (PIN usually 1234 or 0000).");
             return;
         }
         String[] names = new String[list.size()];
         for (int i = 0; i < list.size(); i++) names[i] = name(list.get(i)) + "\n" + list.get(i).getAddress();
-        new AlertDialog.Builder(this).setTitle("Gekoppelten Adapter wählen")
+        new AlertDialog.Builder(this).setTitle("Choose paired adapter")
                 .setItems(names, (d, i) -> select(list.get(i)))
-                .setNegativeButton("Abbrechen", null).show();
+                .setNegativeButton("Cancel", null).show();
     }
 
     private void chooseBle(BluetoothAdapter ba) {
         final BluetoothLeScanner sc = ba.getBluetoothLeScanner();
-        if (sc == null) { toast("Bluetooth LE nicht verfügbar"); return; }
+        if (sc == null) { toast("Bluetooth LE not available"); return; }
         final Map<String, BluetoothDevice> found = new LinkedHashMap<>();
         final ArrayAdapter<String> items = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<>());
         final ScanCallback cb = new ScanCallback() {
@@ -401,9 +401,9 @@ public class MainActivity extends Activity {
                 items.add(name(d) + "\n" + d.getAddress());
             }
         };
-        final AlertDialog dlg = new AlertDialog.Builder(this).setTitle("Suche BLE-Adapter … (Zündung an)")
+        final AlertDialog dlg = new AlertDialog.Builder(this).setTitle("Searching for BLE adapters … (ignition on)")
                 .setAdapter(items, (d, i) -> select(new ArrayList<>(found.values()).get(i)))
-                .setNegativeButton("Abbrechen", null).create();
+                .setNegativeButton("Cancel", null).create();
         dlg.setOnDismissListener(d -> { try { sc.stopScan(cb); } catch (Exception ignored) { } });
         sc.startScan(cb);
         h.postDelayed(() -> { try { sc.stopScan(cb); } catch (Exception ignored) { } }, 15000);
@@ -413,32 +413,32 @@ public class MainActivity extends Activity {
     private void chooseWifi() {
         final EditText e = new EditText(this);
         e.setText(p.getString(Prefs.ADDRESS, "").isEmpty() ? "192.168.0.10:35000" : p.getString(Prefs.ADDRESS, ""));
-        new AlertDialog.Builder(this).setTitle("IP:Port des WLAN-Adapters")
-                .setMessage("Radio zuerst mit dem WLAN des Adapters verbinden.")
+        new AlertDialog.Builder(this).setTitle("IP:port of the Wi-Fi adapter")
+                .setMessage("Connect the radio to the adapter's Wi-Fi first.")
                 .setView(e)
                 .setPositiveButton("OK", (d, i) -> {
                     p.edit().putString(Prefs.ADDRESS, e.getText().toString().trim()).putString(Prefs.NAME, "WLAN-Adapter").apply();
                     refresh();
                 })
-                .setNegativeButton("Abbrechen", null).show();
+                .setNegativeButton("Cancel", null).show();
     }
 
     private String name(BluetoothDevice d) {
         String n = null;
         try { n = d.getName(); } catch (SecurityException ignored) { }
-        return n == null || n.isEmpty() ? "(ohne Namen)" : n;
+        return n == null || n.isEmpty() ? "(no name)" : n;
     }
 
     private void select(BluetoothDevice d) {
         p.edit().putString(Prefs.ADDRESS, d.getAddress()).putString(Prefs.NAME, name(d)).apply();
         refresh();
-        toast("Gespeichert. Jetzt „Overlay starten“ drücken.");
+        toast("Saved. Now press \"Start overlay\".");
     }
 
     // ---------- Update ----------
 
     private void checkUpdate() {
-        updateState = "Suche nach Updates …";
+        updateState = "Checking for updates …";
         Updater.installStatus = "";
         new Thread(() -> {
             try {
@@ -446,15 +446,15 @@ public class MainActivity extends Activity {
                 p.edit().putLong(Prefs.LAST_CHECK, System.currentTimeMillis()).apply();
                 boolean newer = Updater.compare(r.version, Updater.installed(this)) > 0;
                 available = newer ? r : null;
-                updateState = newer ? "Neue Version " + r.version + " verfügbar" : "Du hast die neueste Version";
+                updateState = newer ? "New version " + r.version + " available" : "You have the latest version";
                 runOnUiThread(() -> {
-                    installBtn.setText("Update auf " + r.version + " installieren");
+                    installBtn.setText("Install update " + r.version + "");
                     installBtn.setVisibility(newer ? View.VISIBLE : View.GONE);
-                    notesText.setText(newer && !r.notes.isEmpty() ? "Änderungen in " + r.version + ":\n" + r.notes : "");
+                    notesText.setText(newer && !r.notes.isEmpty() ? "Changes in " + r.version + ":\n" + r.notes : "");
                     notesText.setVisibility(newer && !r.notes.isEmpty() ? View.VISIBLE : View.GONE);
                 });
             } catch (Exception e) {
-                updateState = "Update-Suche fehlgeschlagen: " + e.getMessage() + " (Internet verbunden?)";
+                updateState = "Update check failed: " + e.getMessage() + " (connected to the internet?)";
             }
         }, "update-check").start();
     }
@@ -463,16 +463,16 @@ public class MainActivity extends Activity {
         Updater.Release r = available;
         if (r == null) return;
         if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-            toast("Bitte „Apps aus dieser Quelle zulassen“ einschalten und danach nochmal auf Update tippen.");
+            toast("Please turn on \"Allow from this source\", then tap update again.");
             try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); }
             catch (Exception ignored) { }
             return;
         }
         installBtn.setEnabled(false);
-        Updater.installStatus = "Lade herunter …";
+        Updater.installStatus = "Downloading …";
         new Thread(() -> {
             try { Updater.install(this, r); }
-            catch (Exception e) { Updater.installStatus = "Update fehlgeschlagen: " + e.getMessage(); }
+            catch (Exception e) { Updater.installStatus = "Update failed: " + e.getMessage(); }
             runOnUiThread(() -> installBtn.setEnabled(true));
         }, "update-install").start();
     }

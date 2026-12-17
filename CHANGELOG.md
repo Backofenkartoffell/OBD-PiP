@@ -2,6 +2,12 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.2
+
+- App language is now **English** (settings, overlay labels, status and error messages, notifications).
+- Units and labels in English: "rpm", "n/a", "MIL" (check engine light), decimal point instead of comma.
+- Preview page and screenshots in English.
+
 ## 26.1
 
 - **In-app update**: section "5. Update" checks the GitHub releases, shows the changes and installs the new APK.

@@ -46,7 +46,7 @@ CarPlay are running. The app interface is in German.
 - **Android 7.0 or newer**; developed for an Android 12 car radio
 - **ELM327-compatible OBD adapter**: classic Bluetooth, Bluetooth LE (e.g. OBDLink CX, Veepeak BLE, vLinker) or Wi-Fi
 - **A car with OBD2/EOBD** (tested: BMW E91 diesel). The app asks the engine which values it supports; values it does not
-  supply show "n. v." (not available).
+  supply show "n/a".
 - Internet only for updates
 
 ## Install
@@ -54,8 +54,8 @@ CarPlay are running. The app interface is in German.
 1. Download the APK of the latest release from the [releases page](https://github.com/Backofenkartoffell/OBD-PiP/releases)
    (or from [`download/`](download/)), copy it to the radio (e.g. on a USB stick) and install it.
 2. Open the app and allow *Nearby devices* and *Notifications*.
-3. Tick *Demo-Modus*, tap *Overlay starten* and allow *Display over other apps*.
-4. Untick demo mode, choose the adapter type, tap *Adapter auswählen*, switch the ignition on, tap *Overlay starten*.
+3. Tick *Demo mode*, tap *Start / restart overlay* and allow *Display over other apps*.
+4. Untick demo mode, choose the adapter type, tap *Choose adapter*, switch the ignition on, tap *Start / restart overlay*.
 
 An OBD adapter usually serves only one app at a time. To use another OBD app, tap the overlay (pause), and tap it again
 afterwards.
@@ -64,10 +64,10 @@ afterwards.
 
 | Section | What to set |
 |---|---|
-| 1. OBD-Adapter | Adapter type (Bluetooth, Bluetooth LE, Wi-Fi) and the adapter itself |
-| 2. Anzeige | Warning limit, size, text size, design, layout, values and their order, warning tone, autostart, demo mode |
-| 3. Starten | Allow *Display over other apps*, start or stop the overlay |
-| 4. Zuverlässiger Autostart | Accessibility service for radios that block the normal autostart |
+| 1. OBD adapter | Adapter type (Bluetooth, Bluetooth LE, Wi-Fi) and the adapter itself |
+| 2. Display | Warning limit, size, text size, design, layout, values and their order, warning tone, autostart, demo mode |
+| 3. Start | Allow *Display over other apps*, start or stop the overlay |
+| 4. Reliable autostart | Accessibility service for radios that block the normal autostart |
 | 5. Update | Installed version, daily check on/off, search and install updates |
 
 ### Updates
@@ -76,7 +76,7 @@ Versions are named **year.number**: 26.1 is the first release of 2026, 26.2 the 
 What changed is in [CHANGELOG.md](CHANGELOG.md) and on the [releases page](https://github.com/Backofenkartoffell/OBD-PiP/releases).
 
 Under **5. Update** the app checks GitHub for a newer release (automatically once a day, can be turned off; the running
-overlay shows a notification when one is available) and shows what changed. **Update installieren** downloads the APK and
+overlay shows a notification when one is available) and shows what changed. **Install update** downloads the APK and
 hands it to Android's installer. The first time, Android asks you to allow installs from this app. Settings are kept.
 
 Only published releases count; pushes to `main` and pre-releases are not offered. To publish one: create a release with

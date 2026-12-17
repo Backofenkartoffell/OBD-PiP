@@ -47,7 +47,7 @@ oder CarPlay laufen.
 - **Android 7.0 oder neuer**; entwickelt für ein Android-12-Autoradio
 - **ELM327-kompatibler OBD-Adapter**: klassisches Bluetooth, Bluetooth LE (z. B. OBDLink CX, Veepeak BLE, vLinker) oder WLAN
 - **Fahrzeug mit OBD2/EOBD** (getestet: BMW E91 Diesel). Welche Werte der Motor liefert, fragt die App beim Verbinden ab;
-  nicht gelieferte Werte zeigen „n. v.“.
+  nicht gelieferte Werte zeigen „n/a“.
 - Internet nur für Updates
 
 ## Installation
@@ -55,20 +55,22 @@ oder CarPlay laufen.
 1. Die APK des neuesten Releases von der [Release-Seite](https://github.com/Backofenkartoffell/OBD-PiP/releases) (oder aus
    [`download/`](download/)) laden, auf das Radio kopieren (z. B. per USB-Stick) und installieren.
 2. App öffnen, „Geräte in der Nähe“ und „Benachrichtigungen“ erlauben.
-3. „Demo-Modus“ anhaken, „Overlay starten“ drücken und „Über anderen Apps einblenden“ erlauben.
-4. Demo-Modus aus, Adapter-Typ wählen, „Adapter auswählen“ drücken, Zündung an, „Overlay starten“.
+3. „Demo mode“ anhaken, „Start / restart overlay“ drücken und „Über anderen Apps einblenden“ erlauben.
+4. Demo-Modus aus, Adapter-Typ wählen, „Choose adapter“ drücken, Zündung an, „Start / restart overlay“.
 
 Ein OBD-Adapter bedient meist nur eine App gleichzeitig. Für eine andere OBD-App das Overlay kurz antippen (Pause) und
 danach wieder antippen.
 
 ## Einrichten (in der App)
 
+Die App ist auf Englisch; die Namen der Bereiche und Knöpfe stehen deshalb so wie in der App.
+
 | Bereich | Was einstellen |
 |---|---|
-| 1. OBD-Adapter | Adapter-Typ (Bluetooth, Bluetooth LE, WLAN) und den Adapter selbst |
-| 2. Anzeige | Warnschwelle, Größe, Textgröße, Design, Anordnung, Werte und Reihenfolge, Warnton, Autostart, Demo-Modus |
-| 3. Starten | „Über anderen Apps einblenden“ erlauben, Overlay starten oder beenden |
-| 4. Zuverlässiger Autostart | Bedienungshilfe für Radios, die den normalen Autostart blockieren |
+| 1. OBD adapter | Adapter-Typ (Bluetooth, Bluetooth LE, WLAN) und den Adapter selbst |
+| 2. Display | Warnschwelle, Größe, Textgröße, Design, Anordnung, Werte und Reihenfolge, Warnton, Autostart, Demo-Modus |
+| 3. Start | „Über anderen Apps einblenden“ erlauben, Overlay starten oder beenden |
+| 4. Reliable autostart | Bedienungshilfe für Radios, die den normalen Autostart blockieren |
 | 5. Update | Installierte Version, tägliche Prüfung an/aus, Updates suchen und installieren |
 
 ### Updates
@@ -77,7 +79,7 @@ Versionen heißen **Jahr.Nummer**: 26.1 ist die erste Version 2026, 26.2 die zwe
 Was sich geändert hat, steht im [CHANGELOG.md](CHANGELOG.md) und auf der [Release-Seite](https://github.com/Backofenkartoffell/OBD-PiP/releases).
 
 Unter **5. Update** schaut die App bei GitHub nach einer neuen Version (automatisch einmal am Tag, abschaltbar; läuft das
-Overlay, erscheint eine Benachrichtigung) und zeigt die Änderungen. **Update installieren** lädt die APK herunter und
+Overlay, erscheint eine Benachrichtigung) und zeigt die Änderungen. **Install update** lädt die APK herunter und
 übergibt sie dem Android-Installer. Beim ersten Mal fragt Android, ob die App Updates installieren darf. Die Einstellungen
 bleiben erhalten.
 
