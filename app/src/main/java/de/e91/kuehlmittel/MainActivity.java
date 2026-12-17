@@ -49,6 +49,11 @@ public class MainActivity extends Activity {
     private Button overlayPermBtn;
     private TextView accessText;
     private LinearLayout valuesBox;
+    private TextView updateText, notesText;
+    private CheckBox updateAuto;
+    private Button installBtn;
+    private volatile Updater.Release available;
+    private volatile String updateState = "";
     private final Handler h = new Handler(Looper.getMainLooper());
     private final Runnable tick = new Runnable() {
         @Override public void run() { refresh(); h.postDelayed(this, 1000); }
@@ -172,6 +177,15 @@ public class MainActivity extends Activity {
             catch (Exception e) { toast("Bitte in den Einstellungen unter Bedienungshilfen einschalten"); }
         });
 
+        header("5. Update");
+        updateText = text("", 14);
+        updateAuto = check("Einmal am Tag automatisch nach Updates suchen", p.getBoolean(Prefs.AUTO_UPDATE, true));
+        button("Nach Updates suchen", v -> checkUpdate());
+        installBtn = button("Update installieren", v -> installUpdate());
+        installBtn.setVisibility(View.GONE);
+        notesText = text("", 13);
+        notesText.setVisibility(View.GONE);
+
         header("Bedienung");
         text("• Overlay verschieben: gedrückt halten und ziehen\n"
                 + "• Kurz antippen: Pause – der Adapter wird freigegeben, z. B. für BimmerLink. Nochmal antippen: weiter\n"
@@ -181,7 +195,12 @@ public class MainActivity extends Activity {
         requestRuntimePermissions();
     }
 
-    @Override protected void onResume() { super.onResume(); h.post(tick); }
+    @Override protected void onResume() {
+        super.onResume();
+        h.post(tick);
+        if (p.getBoolean(Prefs.AUTO_UPDATE, true) && System.currentTimeMillis() - p.getLong(Prefs.LAST_CHECK, 0) > 24 * 3600_000L)
+            checkUpdate();
+    }
     @Override protected void onPause() { super.onPause(); h.removeCallbacks(tick); save(); }
 
     // ---------- UI-Helfer ----------
@@ -285,6 +304,8 @@ public class MainActivity extends Activity {
         else adapterText.setText(a.isEmpty() ? "Noch kein Adapter gewählt" : "Gewählt: " + p.getString(Prefs.NAME, "") + " (" + a + ")");
         boolean canDraw = Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(this);
         overlayPermBtn.setVisibility(canDraw ? View.GONE : View.VISIBLE);
+        String st = !Updater.installStatus.isEmpty() ? Updater.installStatus : updateState;
+        updateText.setText("Installierte Version: " + Updater.installed(this) + (st.isEmpty() ? "" : "\n" + st));
         accessText.setText(StartService.isEnabled(this)
                 ? "✓ Eingeschaltet – das Overlay startet nach jedem Hochfahren von selbst."
                 : "Manche Radios blockieren den normalen Autostart. Schalte dafür unter Einstellungen → Bedienungshilfen den Dienst „OBD PiP Autostart“ ein. Android startet ihn bei jedem Hochfahren selbst.");
@@ -298,6 +319,7 @@ public class MainActivity extends Activity {
                 .putBoolean(Prefs.BEEP, beepBox.isChecked())
                 .putBoolean(Prefs.AUTOSTART, autostartBox.isChecked())
                 .putBoolean(Prefs.DEMO, demoBox.isChecked())
+                .putBoolean(Prefs.AUTO_UPDATE, updateAuto.isChecked())
                 .apply();
     }
 
@@ -411,6 +433,48 @@ public class MainActivity extends Activity {
         p.edit().putString(Prefs.ADDRESS, d.getAddress()).putString(Prefs.NAME, name(d)).apply();
         refresh();
         toast("Gespeichert. Jetzt „Overlay starten“ drücken.");
+    }
+
+    // ---------- Update ----------
+
+    private void checkUpdate() {
+        updateState = "Suche nach Updates …";
+        Updater.installStatus = "";
+        new Thread(() -> {
+            try {
+                Updater.Release r = Updater.latest();
+                p.edit().putLong(Prefs.LAST_CHECK, System.currentTimeMillis()).apply();
+                boolean newer = Updater.compare(r.version, Updater.installed(this)) > 0;
+                available = newer ? r : null;
+                updateState = newer ? "Neue Version " + r.version + " verfügbar" : "Du hast die neueste Version";
+                runOnUiThread(() -> {
+                    installBtn.setText("Update auf " + r.version + " installieren");
+                    installBtn.setVisibility(newer ? View.VISIBLE : View.GONE);
+                    notesText.setText(newer && !r.notes.isEmpty() ? "Änderungen in " + r.version + ":\n" + r.notes : "");
+                    notesText.setVisibility(newer && !r.notes.isEmpty() ? View.VISIBLE : View.GONE);
+                });
+            } catch (Exception e) {
+                updateState = "Update-Suche fehlgeschlagen: " + e.getMessage() + " (Internet verbunden?)";
+            }
+        }, "update-check").start();
+    }
+
+    private void installUpdate() {
+        Updater.Release r = available;
+        if (r == null) return;
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            toast("Bitte „Apps aus dieser Quelle zulassen“ einschalten und danach nochmal auf Update tippen.");
+            try { startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))); }
+            catch (Exception ignored) { }
+            return;
+        }
+        installBtn.setEnabled(false);
+        Updater.installStatus = "Lade herunter …";
+        new Thread(() -> {
+            try { Updater.install(this, r); }
+            catch (Exception e) { Updater.installStatus = "Update fehlgeschlagen: " + e.getMessage(); }
+            runOnUiThread(() -> installBtn.setEnabled(true));
+        }, "update-install").start();
     }
 
     private void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }

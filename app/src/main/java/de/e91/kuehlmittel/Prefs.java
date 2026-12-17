@@ -11,6 +11,8 @@ final class Prefs {
     static final String BEEP = "beep";
     static final String WARN = "warn";
     static final String SIZE = "size";             // 0 klein, 1 mittel, 2 groß
+    static final String AUTO_UPDATE = "autoUpdate";  // einmal am Tag nach Updates suchen
+    static final String LAST_CHECK = "lastUpdateCheck";
     static final String TEXT = "text";             // Textgröße: 0 klein, 1 normal, 2 groß, 3 sehr groß
     static final String STYLE = "style";           // 0 Standard, 1 Rundinstrumente
     static final String ORDER = "order";           // z. B. "cool,volt,boost,iat,rpm"

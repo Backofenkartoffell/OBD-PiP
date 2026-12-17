@@ -68,6 +68,9 @@ public class OverlayService extends Service {
         alive = true;
         worker = new Thread(this::loop, "obd-worker");
         worker.start();
+        Thread uw = new Thread(this::updateWatch, "update-watch");
+        uw.setDaemon(true);
+        uw.start();
     }
 
     @Override
@@ -124,6 +127,39 @@ public class OverlayService extends Service {
             status = "Start fehlgeschlagen: " + e.getMessage();
             return false;
         }
+    }
+
+    /** Einmal am Tag nach einem neuen Release suchen und per Benachrichtigung melden. */
+    private void updateWatch() {
+        sleep(60_000);   // erst einmal in Ruhe verbinden lassen
+        while (alive) {
+            if (prefs.getBoolean(Prefs.AUTO_UPDATE, true)
+                    && System.currentTimeMillis() - prefs.getLong(Prefs.LAST_CHECK, 0) > 24 * 3600_000L) {
+                try {
+                    Updater.Release r = Updater.latest();
+                    prefs.edit().putLong(Prefs.LAST_CHECK, System.currentTimeMillis()).apply();
+                    if (Updater.compare(r.version, Updater.installed(this)) > 0) notifyUpdate(r.version);
+                } catch (Exception ignored) { }   // kein Internet: später nochmal
+            }
+            sleep(3600_000);
+        }
+    }
+
+    private void notifyUpdate(String version) {
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        Notification.Builder b;
+        if (Build.VERSION.SDK_INT >= 26) {
+            nm.createNotificationChannel(new NotificationChannel("updates", "Updates", NotificationManager.IMPORTANCE_DEFAULT));
+            b = new Notification.Builder(this, "updates");
+        } else {
+            b = new Notification.Builder(this);
+        }
+        PendingIntent open = PendingIntent.getActivity(this, 3, new Intent(this, MainActivity.class),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        nm.notify(2, b.setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setContentTitle("OBD PiP " + version + " ist verfügbar")
+                .setContentText("Antippen, um das Update zu installieren")
+                .setContentIntent(open).setAutoCancel(true).build());
     }
 
     // ---------- Overlay-Fenster ----------

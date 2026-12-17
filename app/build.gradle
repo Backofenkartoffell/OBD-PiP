@@ -1,4 +1,9 @@
 plugins { id 'com.android.application' }
+// Versionen heißen Jahr.Nummer: 26.1 = erste Version 2026, 26.2 = zweite, 26.2.1 = Fehlerkorrektur.
+def appVersion = rootProject.file('VERSION').text.trim()
+def vp = (appVersion.tokenize('.') + ['0', '0']).take(3).collect { it as int }
+def appVersionCode = vp[0] * 10000 + vp[1] * 100 + vp[2]   // 26.1 -> 260100, 26.2.1 -> 260201
+
 android {
     namespace 'de.e91.kuehlmittel'
     compileSdk 34
@@ -6,8 +11,9 @@ android {
         applicationId 'de.e91.kuehlmittel'
         minSdk 24
         targetSdk 34
-        versionCode 13
-        versionName '1.9.2'
+        // Version kommt aus der Datei VERSION (Jahr.Nummer, z. B. 26.1 oder 26.2.1)
+        versionName appVersion
+        versionCode appVersionCode
     }
     // Signatur-Schlüssel liegt NICHT im Repository: keystore.properties im Projektordner anlegen
     // (storeFile, storePassword, keyAlias, keyPassword). Ohne die Datei wird nur die Debug-Version gebaut.

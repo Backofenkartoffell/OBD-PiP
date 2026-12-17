@@ -1,65 +1,126 @@
 # OBD PiP
 
-Android-App, die Motorwerte aus der OBD-Buchse als kleines schwebendes Fenster (Bild-in-Bild) über allen anderen Apps anzeigt. Gedacht für Android-Autoradios: Die Kühlmitteltemperatur und weitere Werte bleiben sichtbar, auch während Navi, Musik oder CarPlay laufen.
+**English** · [Deutsch](README.de.md)
 
-![Rundinstrumente-Design](docs/rundinstrumente.png)
+An Android app that shows live engine data from the OBD port as a small floating window (picture-in-picture) on top of
+every other app. Made for Android car radios: coolant temperature and other values stay visible while navigation, music or
+CarPlay are running. The app interface is in German.
 
-![Standard-Design, nebeneinander](docs/standard.png)
+> **The basic function is tested in a car:** overlay with coolant temperature and autostart on an Android 12 radio in a
+> **BMW E91 diesel** with an **OBDLink CX**.
+> The newer features (extra values, gauge design, fault memory, order, text size, in-app update) have only been checked in
+> the browser preview so far. Feedback from other cars, radios and adapters is welcome, preferably as an issue.
 
-*Die Bilder stammen aus der Browser-Vorschau mit simulierten Werten ([docs/vorschau.html](docs/vorschau.html)).*
+![Gauge design on a car radio](docs/main.png)
 
-> **Status:** Die Grundfunktion ist **im Auto getestet**: Overlay mit Kühlmitteltemperatur und Autostart auf einem Android-12-Radio in einem **BMW E91 Diesel** mit OBDLink CX.
-> Die neueren Funktionen (Zusatzwerte, Rundinstrumente, Fehlerspeicher, Reihenfolge, Textgröße) sind bisher nur in der Vorschau geprüft.
-> Erfahrungsberichte mit anderen Fahrzeugen, Radios und Adaptern sind sehr willkommen, gern als Issue.
+| Gauges, side by side | Numbers, stacked |
+|---|---|
+| ![Gauges in a row](docs/gauges-row.png) | ![Numbers stacked](docs/standard-column.png) |
+| **Warning: too hot, faults stored** | **Classic: coolant large** |
+| ![Warning](docs/warning.png) | ![Classic](docs/standard-classic.png) |
 
-## Funktionen
+<sub>Screenshots use simulated values. Open [`docs/vorschau.html`](docs/vorschau.html) in a browser (download it first) to try the overlay without a car.</sub>
 
-- **Kühlmitteltemperatur**, immer an. Der Rahmen bzw. Bogen färbt sich: blau unter 70 °C, grün normal, orange kurz vor der Warnschwelle, rot ab der Warnschwelle (einstellbar, Standard 105 °C), dazu ein optionaler Warnton.
-- **Zusätzliche Werte**, jeder einzeln an- und abschaltbar:
-  - Batteriespannung (misst der Adapter selbst)
-  - Ladedruck
-  - Ansauglufttemperatur
-  - Drehzahl
-  - Fehlerspeicher Motor: Anzahl der abgasrelevanten Fehler, „MKL“ bzw. ein rotes Dreieck, wenn die Motorkontrollleuchte an ist
-- **Reihenfolge** der Werte frei wählbar.
-- **Zwei Designs:** Standard (Zahlen) oder Rundinstrumente (Gauge).
-- **Drei Anordnungen:** klassisch (Kühlmittel groß), nebeneinander oder untereinander.
-- **Größe und Textgröße** getrennt einstellbar.
-- **Bedienung:** ziehen zum Verschieben, kurz tippen für Pause (gibt den Adapter frei, z. B. für BimmerLink), lange drücken öffnet die Einstellungen.
-- **Autostart** auf drei Wegen: Systemstart, Bluetooth-Verbindung oder die Bedienungshilfe „OBD PiP Autostart“. Dazu gibt es den unsichtbaren Starter „OBD PiP Start“, z. B. für Radios, die beim Hochfahren eine Navi-App öffnen können.
-- **Demo-Modus** zum Testen ohne Auto.
+## Features
 
-## Voraussetzungen
+- **Coolant temperature**, always on. The frame or gauge arc changes colour: blue below 70 °C, green normal, orange just
+  below the warning limit, red from the warning limit (adjustable, default 105 °C), with an optional warning tone.
+- **Extra values**, each one on or off:
+  - battery voltage (measured by the adapter itself)
+  - boost pressure
+  - intake air temperature
+  - engine speed
+  - fault memory: number of stored emission-related engine faults; in the gauge design a warning triangle that turns
+    orange (faults stored) or red (check-engine light on)
+- **Order** of the values freely selectable
+- **Design**: numbers or round gauges
+- **Layout**: classic (coolant large), side by side or stacked
+- **Size** and **text size** set separately
+- **Controls**: drag to move, tap to pause (frees the adapter for other OBD apps such as BimmerLink), long press opens
+  the settings
+- **Autostart** at boot, on a Bluetooth connection, or through the accessibility service *OBD PiP Autostart*; plus the
+  invisible launcher *OBD PiP Start* for radios that open a navigation app at boot
+- **In-app update** from GitHub releases, with a daily check
+- **Demo mode** to try everything without a car
 
-- Android 7.0 oder neuer; entwickelt für ein Android-12-Autoradio.
-- ELM327-kompatibler OBD-Adapter: klassisches Bluetooth, Bluetooth LE (z. B. OBDLink CX, Veepeak BLE, vLinker) oder WLAN.
-- Fahrzeug mit OBD2/EOBD (getestet: BMW E91 Diesel). Welche Zusatzwerte ein Motor liefert, fragt die App beim Verbinden ab; nicht gelieferte Werte zeigen „n. v.“.
+## Requirements
 
-## Installation
+- **Android 7.0 or newer**; developed for an Android 12 car radio
+- **ELM327-compatible OBD adapter**: classic Bluetooth, Bluetooth LE (e.g. OBDLink CX, Veepeak BLE, vLinker) or Wi-Fi
+- **A car with OBD2/EOBD** (tested: BMW E91 diesel). The app asks the engine which values it supports; values it does not
+  supply show "n. v." (not available).
+- Internet only for updates
 
-1. [**OBD-PiP-1.9.2.apk** herunterladen](download/OBD-PiP-1.9.2.apk) (auf der Seite „Download raw file“ bzw. das Download-Symbol), auf das Radio kopieren (z. B. per USB-Stick) und installieren.
-2. App öffnen, die Berechtigungen „Geräte in der Nähe“ und „Benachrichtigungen“ erlauben.
-3. Demo-Modus anhaken, „Overlay starten“ drücken und „Über anderen Apps einblenden“ erlauben.
-4. Demo-Modus aus, den Adapter-Typ wählen, „Adapter auswählen“ drücken, Zündung an, „Overlay starten“.
+## Install
 
-Ein OBD-Adapter lässt meist nur eine App gleichzeitig zu. Für BimmerLink oder andere Apps das Overlay kurz antippen (Pause), danach wieder antippen.
+1. Download the APK of the latest release from the [releases page](https://github.com/Backofenkartoffell/OBD-PiP/releases)
+   (or from [`download/`](download/)), copy it to the radio (e.g. on a USB stick) and install it.
+2. Open the app and allow *Nearby devices* and *Notifications*.
+3. Tick *Demo-Modus*, tap *Overlay starten* and allow *Display over other apps*.
+4. Untick demo mode, choose the adapter type, tap *Adapter auswählen*, switch the ignition on, tap *Overlay starten*.
 
-## Grenzen
+An OBD adapter usually serves only one app at a time. To use another OBD app, tap the overlay (pause), and tap it again
+afterwards.
 
-- Verwendet nur Standard-OBD-Werte (Mode 01). Herstellerspezifische Werte wie die Öltemperatur ohne eigenen Sensor sind nicht möglich.
-- Der Fehlerspeicher zeigt nur abgasrelevante Motorfehler, nicht Airbag, ABS usw.
-- Ältere Fahrzeuge mit K-Line sind langsam; je mehr Werte angezeigt werden, desto seltener werden sie aktualisiert.
+## Setup (in the app)
 
-## Datenschutz
+| Section | What to set |
+|---|---|
+| 1. OBD-Adapter | Adapter type (Bluetooth, Bluetooth LE, Wi-Fi) and the adapter itself |
+| 2. Anzeige | Warning limit, size, text size, design, layout, values and their order, warning tone, autostart, demo mode |
+| 3. Starten | Allow *Display over other apps*, start or stop the overlay |
+| 4. Zuverlässiger Autostart | Accessibility service for radios that block the normal autostart |
+| 5. Update | Installed version, daily check on/off, search and install updates |
 
-Die App sendet keine Daten ins Internet. Die Bedienungshilfe dient nur dem Autostart und liest keine Bildschirminhalte.
+### Updates
 
-## Selbst bauen
+Versions are named **year.number**: 26.1 is the first release of 2026, 26.2 the second, a bug fix becomes 26.2.1.
+What changed is in [CHANGELOG.md](CHANGELOG.md) and on the [releases page](https://github.com/Backofenkartoffell/OBD-PiP/releases).
+
+Under **5. Update** the app checks GitHub for a newer release (automatically once a day, can be turned off; the running
+overlay shows a notification when one is available) and shows what changed. **Update installieren** downloads the APK and
+hands it to Android's installer. The first time, Android asks you to allow installs from this app. Settings are kept.
+
+Only published releases count; pushes to `main` and pre-releases are not offered. To publish one: create a release with
+a tag like `v26.2`, put the changes in the description and attach the signed APK. The `VERSION` file in the repository
+must contain the same number.
+
+Forks: set your own repository in `Updater.java` (`REPO = "user/repo"`). An update only installs if it is signed with the
+same key as the installed app.
+
+## Limits
+
+- Only standard OBD values (mode 01). Manufacturer-specific values, such as oil temperature without its own sensor, are
+  not possible.
+- The fault memory counts only emission-related engine faults, not airbag, ABS and so on. Read those and the fault texts
+  with a full diagnostic app.
+- Older cars with K-Line are slow; the more values are shown, the less often each one updates.
+
+## Privacy
+
+The app only goes online for the update check (GitHub). The accessibility service is used only for autostart and reads no
+screen content.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `OverlayService.java` | floating window, OBD polling, warning tone, daily update check |
+| `GaugeView.java` | round gauge and warning triangle |
+| `MainActivity.java` | settings screen |
+| `Transport.java`, `ClassicTransport.java`, `BleTransport.java`, `WifiTransport.java` | connection to the adapter (ELM327 commands) |
+| `Updater.java`, `InstallReceiver.java` | update from GitHub releases |
+| `BootReceiver.java`, `StartService.java`, `StarterActivity.java` | autostart |
+| `Prefs.java` | stored settings |
+| `VERSION` | version number (e.g. 26.1), used by the build |
+| `docs/vorschau.html` | browser preview with simulated values |
+
+## Build
 
 ```bash
-# Android SDK nötig (compileSdk 34); Pfad in local.properties: sdk.dir=/pfad/zum/sdk
-./gradlew assembleDebug        # Debug-Version
-./gradlew assembleRelease      # signiert nur mit eigener keystore.properties (siehe app/build.gradle)
+# Android SDK needed (compileSdk 34); path in local.properties: sdk.dir=/path/to/sdk
+./gradlew assembleDebug      # debug build
+./gradlew assembleRelease    # signed only with your own keystore.properties (see app/build.gradle)
 ```
 
-Der Signatur-Schlüssel der veröffentlichten APKs liegt nicht im Repository.
+The signing key of the published APKs is not in the repository.
