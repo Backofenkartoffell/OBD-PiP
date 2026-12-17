@@ -1,0 +1,14 @@
+# Build
+build/
+.gradle/
+local.properties
+*.apk
+dist/
+
+# Signatur-Schlüssel – niemals veröffentlichen
+*.jks
+*.keystore
+keystore.properties
+demo/
+schluessel/
+*.zip

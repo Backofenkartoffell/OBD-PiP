@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'de.e91.kuehlmittel'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'de.e91.kuehlmittel'
+        minSdk 24
+        targetSdk 34
+        versionCode 13
+        versionName '1.9.2'
+    }
+    // Signatur-Schlüssel liegt NICHT im Repository: keystore.properties im Projektordner anlegen
+    // (storeFile, storePassword, keyAlias, keyPassword). Ohne die Datei wird nur die Debug-Version gebaut.
+    def ksFile = rootProject.file('keystore.properties')
+    signingConfigs {
+        if (ksFile.exists()) {
+            def ks = new Properties()
+            ksFile.withInputStream { ks.load(it) }
+            release {
+                storeFile rootProject.file(ks['storeFile'])
+                storePassword ks['storePassword']
+                keyAlias ks['keyAlias']
+                keyPassword ks['keyPassword']
+            }
+        }
+    }
+    buildTypes { release { minifyEnabled false; if (ksFile.exists()) signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { abortOnError false; checkReleaseBuilds false }
+}

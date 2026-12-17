@@ -1,0 +1,42 @@
+package de.e91.kuehlmittel;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+final class Prefs {
+    static final String TRANSPORT = "transport";   // classic | ble | wifi
+    static final String ADDRESS = "address";       // BT-Adresse oder host:port
+    static final String NAME = "name";
+    static final String AUTOSTART = "autostart";
+    static final String BEEP = "beep";
+    static final String WARN = "warn";
+    static final String SIZE = "size";             // 0 klein, 1 mittel, 2 groß
+    static final String TEXT = "text";             // Textgröße: 0 klein, 1 normal, 2 groß, 3 sehr groß
+    static final String STYLE = "style";           // 0 Standard, 1 Rundinstrumente
+    static final String ORDER = "order";           // z. B. "cool,volt,boost,iat,rpm"
+    static final String LAYOUT = "layout";         // 0 klassisch, 1 nebeneinander, 2 untereinander
+    static final String DEMO = "demo";
+    static final String X = "x", Y = "y";
+    static final String USER_STOPPED = "userStopped";
+    // Zusätzliche Werte (an/aus)
+    static final String SHOW_VOLT = "showVolt", SHOW_BOOST = "showBoost", SHOW_IAT = "showIat", SHOW_RPM = "showRpm", SHOW_DTC = "showDtc";
+
+    static final float[] TEXT_SCALE = {0.85f, 1.0f, 1.2f, 1.4f};
+
+    static float textScale(SharedPreferences p) { return TEXT_SCALE[Math.max(0, Math.min(3, p.getInt(TEXT, 1)))]; }
+
+    static final String[] ORDER_KEYS = {"cool", "volt", "boost", "iat", "rpm", "dtc"};
+
+    /** Reihenfolge der Werte; fehlende oder unbekannte Einträge werden ergänzt bzw. entfernt. */
+    static java.util.List<String> order(SharedPreferences p) {
+        java.util.List<String> l = new java.util.ArrayList<>();
+        java.util.List<String> known = java.util.Arrays.asList(ORDER_KEYS);
+        for (String k : p.getString(ORDER, "").split(",")) if (known.contains(k) && !l.contains(k)) l.add(k);
+        for (String k : ORDER_KEYS) if (!l.contains(k)) l.add(k);
+        return l;
+    }
+
+    static SharedPreferences get(Context c) {
+        return c.getSharedPreferences("settings", Context.MODE_PRIVATE);
+    }
+}
