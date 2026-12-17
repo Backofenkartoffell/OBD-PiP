@@ -37,7 +37,7 @@ Android-App, die Motorwerte aus der OBD-Buchse als kleines schwebendes Fenster (
 
 ## Installation
 
-1. APK aus den Releases laden, auf das Radio kopieren (z. B. per USB-Stick) und installieren.
+1. [**OBD-PiP-1.9.2.apk** herunterladen](download/OBD-PiP-1.9.2.apk) (auf der Seite „Download raw file“ bzw. das Download-Symbol), auf das Radio kopieren (z. B. per USB-Stick) und installieren.
 2. App öffnen, die Berechtigungen „Geräte in der Nähe“ und „Benachrichtigungen“ erlauben.
 3. Demo-Modus anhaken, „Overlay starten“ drücken und „Über anderen Apps einblenden“ erlauben.
 4. Demo-Modus aus, den Adapter-Typ wählen, „Adapter auswählen“ drücken, Zündung an, „Overlay starten“.
