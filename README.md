@@ -11,8 +11,6 @@ CarPlay are running. The app interface is in German.
 > The newer features (extra values, gauge design, fault memory, order, text size, in-app update) have only been checked in
 > the browser preview so far. Feedback from other cars, radios and adapters is welcome, preferably as an issue.
 
-![Gauge design on a car radio](docs/main.png)
-
 | Gauges, side by side | Numbers, stacked |
 |---|---|
 | ![Gauges in a row](docs/gauges-row.png) | ![Numbers stacked](docs/standard-column.png) |

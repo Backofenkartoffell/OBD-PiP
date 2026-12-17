@@ -12,8 +12,6 @@ oder CarPlay laufen.
 > bisher nur in der Browser-Vorschau geprüft. Rückmeldungen zu anderen Fahrzeugen, Radios und Adaptern sind willkommen,
 > am besten als Issue.
 
-![Rundinstrumente auf einem Autoradio](docs/main.png)
-
 | Rundinstrumente, nebeneinander | Zahlen, untereinander |
 |---|---|
 | ![Rundinstrumente nebeneinander](docs/gauges-row.png) | ![Zahlen untereinander](docs/standard-column.png) |
