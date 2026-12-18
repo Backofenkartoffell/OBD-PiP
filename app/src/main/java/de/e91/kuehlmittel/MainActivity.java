@@ -199,6 +199,17 @@ public class MainActivity extends Activity {
         layoutGroup.check(300 + p.getInt(Prefs.LAYOUT, 0));
         layoutGroup.setOnCheckedChangeListener((g, id) -> p.edit().putInt(Prefs.LAYOUT, id - 300).apply());
         root.addView(layoutGroup);
+        text(T.t("Position (fixed positions need no touch screen):", "Position (feste Positionen brauchen keinen Touchscreen):"), 14);
+        String[] vPos = {T.t("Free (drag)", "Frei (ziehen)"), T.t("Top", "Oben"), T.t("Middle", "Mitte"), T.t("Bottom", "Unten")};
+        RadioGroup vGroup = radioRow(vPos, 700, p.getInt(Prefs.POS_V, 0));
+        String[] hPos = {T.t("Left", "Links"), T.t("Centre", "Mitte"), T.t("Right", "Rechts")};
+        RadioGroup hGroup = radioRow(hPos, 710, p.getInt(Prefs.POS_H, 0));
+        setGroupEnabled(hGroup, p.getInt(Prefs.POS_V, 0) != 0);
+        vGroup.setOnCheckedChangeListener((g, id) -> {
+            p.edit().putInt(Prefs.POS_V, id - 700).apply();
+            setGroupEnabled(hGroup, id != 700);
+        });
+        hGroup.setOnCheckedChangeListener((g, id) -> p.edit().putInt(Prefs.POS_H, id - 710).apply());
         text(T.t("Values and order (tick = show, arrows = move):", "Werte und Reihenfolge (Haken = anzeigen, Pfeile = verschieben):"), 14);
         valuesBox = new LinearLayout(this);
         valuesBox.setOrientation(LinearLayout.VERTICAL);
@@ -318,6 +329,25 @@ public class MainActivity extends Activity {
             }
         }
         return true;
+    }
+
+    /** A horizontal row of radio buttons with ids base, base+1, … */
+    private RadioGroup radioRow(String[] labels, int base, int checked) {
+        RadioGroup g = new RadioGroup(this);
+        g.setOrientation(RadioGroup.HORIZONTAL);
+        for (int i = 0; i < labels.length; i++) {
+            RadioButton rb = ring(new RadioButton(this));
+            rb.setId(base + i);
+            rb.setText(labels[i]);
+            g.addView(rb);
+        }
+        g.check(base + Math.max(0, Math.min(labels.length - 1, checked)));
+        root.addView(g);
+        return g;
+    }
+
+    private static void setGroupEnabled(RadioGroup g, boolean on) {
+        for (int i = 0; i < g.getChildCount(); i++) g.getChildAt(i).setEnabled(on);
     }
 
     private Button stepButton(String label, int step) {

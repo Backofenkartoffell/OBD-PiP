@@ -46,6 +46,7 @@ Real screenshots from an Android device showing CarPlay, with OBD PiP on top (de
 - **Design**: numbers or round gauges
 - **Layout**: classic (coolant large), side by side or stacked
 - **Size** and **text size** set separately
+- **Position**: drag freely, or a fixed position (top/middle/bottom × left/centre/right) for radios without touch
 - **Controls**: drag to move, tap to pause (frees the adapter for other OBD apps such as BimmerLink), long press opens
   the settings
 - **Autostart** at boot, on a Bluetooth connection, or through the accessibility service *OBD PiP Autostart*; plus the
@@ -82,7 +83,7 @@ afterwards.
 | Section | What to set |
 |---|---|
 | 1. OBD adapter | Adapter type (Bluetooth, Bluetooth LE, Wi-Fi) and the adapter itself |
-| 2. Display | Temperature unit (°C/°F), warning limit, size, text size, design, layout, values and their order, warning tone, autostart, demo mode |
+| 2. Display | Temperature unit (°C/°F), warning limit, size, text size, design, layout, position, values and their order, warning tone, autostart, demo mode |
 | 3. Start | Allow *Display over other apps*, start or stop the overlay |
 | 4. Reliable autostart | Accessibility service for radios that block the normal autostart |
 | 5. Update | Installed version, daily check on/off, search and install updates |

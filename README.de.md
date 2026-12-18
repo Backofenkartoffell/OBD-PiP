@@ -49,6 +49,7 @@ Echte Screenshots von einem Android-Gerät mit CarPlay, darüber OBD PiP (Demo-W
 - **Design**: Zahlen oder Rundinstrumente
 - **Anordnung**: klassisch (Kühlmittel groß), nebeneinander oder untereinander
 - **Größe** und **Textgröße** getrennt einstellbar
+- **Position**: frei verschiebbar oder fest (oben/Mitte/unten × links/Mitte/rechts) für Radios ohne Touch
 - **Bedienung**: ziehen zum Verschieben, kurz tippen für Pause (gibt den Adapter frei, z. B. für BimmerLink), lange drücken
   öffnet die Einstellungen
 - **Autostart** beim Hochfahren, bei einer Bluetooth-Verbindung oder über die Bedienungshilfe „OBD PiP Autostart“; dazu der
@@ -88,7 +89,7 @@ deutschen Oberfläche.
 | Bereich | Was einstellen |
 |---|---|
 | 1. OBD-Adapter | Adapter-Typ (Bluetooth, Bluetooth LE, WLAN) und den Adapter selbst |
-| 2. Anzeige | Temperatureinheit (°C/°F), Warnschwelle, Größe, Textgröße, Design, Anordnung, Werte und Reihenfolge, Warnton, Autostart, Demo-Modus |
+| 2. Anzeige | Temperatureinheit (°C/°F), Warnschwelle, Größe, Textgröße, Design, Anordnung, Position, Werte und Reihenfolge, Warnton, Autostart, Demo-Modus |
 | 3. Starten | „Über anderen Apps einblenden“ erlauben, Overlay starten oder beenden |
 | 4. Zuverlässiger Autostart | Bedienungshilfe für Radios, die den normalen Autostart blockieren |
 | 5. Update | Installierte Version, tägliche Prüfung an/aus, Updates suchen und installieren |

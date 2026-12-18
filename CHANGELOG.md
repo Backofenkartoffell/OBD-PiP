@@ -2,6 +2,12 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.5
+
+- **Fixed positions** for the overlay (section "2. Display" → Position): top, middle or bottom × left, centre or right.
+  Made for radios without a touch screen or controlled by a knob; the overlay snaps to the chosen place and cannot be
+  dragged away by accident. "Free (drag)" keeps the old behaviour.
+
 ## 26.4
 
 - **Temperature unit** selectable: Celsius (default) or Fahrenheit (section "2. Display"). Applies to coolant, intake

@@ -21,6 +21,8 @@ final class Prefs {
     static final String UNIT = "unit";             // c (Celsius, Standard) oder f (Fahrenheit)
     static final String LANG = "lang";             // en (Standard) oder de
     static final String X = "x", Y = "y";
+    static final String POS_V = "posV";            // 0 frei (ziehen), 1 oben, 2 Mitte, 3 unten
+    static final String POS_H = "posH";            // 0 links, 1 Mitte, 2 rechts (nur bei fester Position)
     static final String USER_STOPPED = "userStopped";
     // Zusätzliche Werte (an/aus)
     static final String SHOW_VOLT = "showVolt", SHOW_BOOST = "showBoost", SHOW_IAT = "showIat", SHOW_RPM = "showRpm", SHOW_DTC = "showDtc";

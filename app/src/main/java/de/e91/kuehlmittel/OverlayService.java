@@ -189,19 +189,24 @@ public class OverlayService extends Service {
         lp.y = prefs.getInt(Prefs.Y, dp(20));
 
         box.setOnTouchListener(new android.view.View.OnTouchListener() {
-            float sx, sy; int ox, oy; long downAt; boolean dragging;
+            float sx, sy; int ox, oy; long downAt; boolean dragging, moved;
             @Override public boolean onTouch(android.view.View v, MotionEvent e) {
                 switch (e.getAction()) {
                     case MotionEvent.ACTION_DOWN:
                         sx = e.getRawX(); sy = e.getRawY(); ox = lp.x; oy = lp.y;
-                        downAt = SystemClock.uptimeMillis(); dragging = false; return true;
+                        downAt = SystemClock.uptimeMillis(); dragging = false; moved = false; return true;
                     case MotionEvent.ACTION_MOVE:
                         float dx = e.getRawX() - sx, dy = e.getRawY() - sy;
-                        if (!dragging && Math.hypot(dx, dy) > dp(8)) dragging = true;
+                        if (!moved && Math.hypot(dx, dy) > dp(8)) {
+                            moved = true;
+                            dragging = !fixedPos();   // fixed position: the overlay does not move
+                        }
                         if (dragging) { lp.x = ox + (int) dx; lp.y = oy + (int) dy; wm.updateViewLayout(box, lp); }
                         return true;
                     case MotionEvent.ACTION_UP:
-                        if (dragging) {
+                        if (moved && !dragging) {
+                            // swipe on a fixed overlay: ignore, neither pause nor settings
+                        } else if (dragging) {
                             measureAndPlace();
                             prefs.edit().putInt(Prefs.X, lp.x).putInt(Prefs.Y, lp.y).apply();
                         } else if (SystemClock.uptimeMillis() - downAt > 700) {
@@ -290,13 +295,23 @@ public class OverlayService extends Service {
         return new int[]{box.getMeasuredWidth(), box.getMeasuredHeight()};
     }
 
+    /** True if a fixed position (top/middle/bottom × left/centre/right) is chosen instead of free dragging. */
+    private boolean fixedPos() { return prefs.getInt(Prefs.POS_V, 0) != 0; }
+
     /** Moves the overlay back inside the screen if part of it would be cut off. */
     private void measureAndPlace() {
         if (box == null || lp == null || wm == null || !box.isAttachedToWindow()) return;
         int[] size = measure();
         android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
-        int x = Math.max(0, Math.min(lp.x, dm.widthPixels - size[0]));
-        int y = Math.max(0, Math.min(lp.y, dm.heightPixels - size[1]));
+        int x = lp.x, y = lp.y;
+        if (fixedPos()) {
+            int m = dp(8), v = prefs.getInt(Prefs.POS_V, 0), hz = prefs.getInt(Prefs.POS_H, 0);
+            int fw = dm.widthPixels - size[0], fh = dm.heightPixels - size[1];
+            x = hz == 0 ? m : hz == 1 ? fw / 2 : fw - m;
+            y = v == 1 ? m : v == 2 ? fh / 2 : fh - m;
+        }
+        x = Math.max(0, Math.min(x, dm.widthPixels - size[0]));
+        y = Math.max(0, Math.min(y, dm.heightPixels - size[1]));
         if (x != lp.x || y != lp.y) { lp.x = x; lp.y = y; wm.updateViewLayout(box, lp); }
     }
 
@@ -409,6 +424,7 @@ public class OverlayService extends Service {
 
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (sp, key) -> {
         if (Prefs.SIZE.equals(key) || Prefs.LAYOUT.equals(key) || Prefs.STYLE.equals(key) || Prefs.ORDER.equals(key) || Prefs.TEXT.equals(key) || Prefs.UNIT.equals(key)
+                || Prefs.POS_V.equals(key) || Prefs.POS_H.equals(key)
                 || (key != null && key.startsWith("show"))) {
             fit = 1f;   // size or content changed: try the chosen size again
             ui.post(this::renderOverlay);
