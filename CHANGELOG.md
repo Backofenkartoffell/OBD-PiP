@@ -2,6 +2,11 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.8.1
+
+- **Fix**: the "Stacked" layout with numbers was much wider than its content (the separator lines stretched it to a
+  large part of the screen). The overlay is now always exactly as large as its content.
+
 ## 26.8
 
 - **Settings cleaned up**: every section is a card, every setting a row with the same look (name left, value right as

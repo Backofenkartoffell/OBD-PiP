@@ -314,7 +314,13 @@ public class OverlayService extends Service {
         }
         x = Math.max(0, Math.min(x, dm.widthPixels - size[0]));
         y = Math.max(0, Math.min(y, dm.heightPixels - size[1]));
-        if (x != lp.x || y != lp.y) { lp.x = x; lp.y = y; wm.updateViewLayout(box, lp); }
+        // Exact size instead of WRAP_CONTENT: the separator lines (MATCH_PARENT) would otherwise stretch
+        // the stacked layout to a large part of the screen width.
+        boolean resized = lp.width != size[0] || lp.height != size[1];
+        if (resized || x != lp.x || y != lp.y) {
+            lp.width = size[0]; lp.height = size[1]; lp.x = x; lp.y = y;
+            wm.updateViewLayout(box, lp);
+        }
     }
 
     /** Zeichnet das Overlay: Design (Standard/Rundinstrumente) × Anordnung (klassisch/nebeneinander/untereinander). */
