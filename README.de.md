@@ -24,6 +24,21 @@ Echte Screenshots von einem Android-Gerät mit CarPlay, darüber OBD PiP (Demo-W
 
 <sub>Die beiden kleinen Bilder zeigen die englische Oberfläche.</sub>
 
+### Overlay verschieben
+
+**Mit Touchscreen:** das Overlay einfach mit dem Finger an die gewünschte Stelle ziehen.
+
+![Overlay über CarPlay verschieben](docs/carplay-drag.gif)
+
+**Ohne Touchscreen** (Radios mit Drehknopf oder Tasten, ab Version 26.5): in den Einstellungen unter *2. Anzeige →
+Position* eine feste Position wählen. Das Overlay springt dorthin und lässt sich nicht mehr versehentlich verschieben.
+
+![Feste Positionen über CarPlay](docs/carplay-fixed.gif)
+
+![Einstellung Position](docs/settings-position.png)
+
+<sub>Die Animationen und das Bild der Einstellung zeigen die englische Oberfläche.</sub>
+
 ### Browser-Vorschau
 
 | Rundinstrumente, nebeneinander | Zahlen, untereinander |

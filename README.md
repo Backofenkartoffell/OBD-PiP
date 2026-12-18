@@ -21,6 +21,19 @@ Real screenshots from an Android device showing CarPlay, with OBD PiP on top (de
 |---|---|
 | ![Warning over CarPlay](docs/carplay-warning-en.jpg) | ![Numbers over CarPlay](docs/carplay-standard-en.jpg) |
 
+### Moving the overlay
+
+**With a touch screen:** drag the overlay wherever you like.
+
+![Dragging the overlay over CarPlay](docs/carplay-drag.gif)
+
+**Without a touch screen** (radios operated by a knob or keys, from version 26.5): choose a fixed position in the
+settings under *2. Display → Position*. The overlay then snaps to that place and cannot be moved by accident.
+
+![Fixed positions over CarPlay](docs/carplay-fixed.gif)
+
+![Position setting](docs/settings-position.png)
+
 ### Browser preview
 
 | Gauges, side by side | Numbers, stacked |
