@@ -2,6 +2,12 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.6
+
+- **More sizes**: the size is now set with − / + in 7 levels (tiny, extra small, smaller, small, medium, large,
+  extra large). The new small levels suit narrow screens and phones. The size chosen so far is kept, older backups
+  still work.
+
 ## 26.5
 
 - **Fixed positions** for the overlay (section "2. Display" → Position): top, middle or bottom × left, centre or right.

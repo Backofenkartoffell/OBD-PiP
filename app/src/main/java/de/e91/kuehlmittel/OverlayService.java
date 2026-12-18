@@ -169,7 +169,7 @@ public class OverlayService extends Service {
     /** Shrink factor so the overlay always fits on the screen (1 = chosen size). */
     private float fit = 1f;
 
-    private float scale() { return fit * new float[]{0.8f, 1.0f, 1.4f}[Math.max(0, Math.min(2, prefs.getInt(Prefs.SIZE, 1)))]; }
+    private float scale() { return fit * Prefs.SIZE_SCALE[Prefs.sizeLevel(prefs)]; }
 
     private void createOverlay() {
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
@@ -423,7 +423,7 @@ public class OverlayService extends Service {
     }
 
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (sp, key) -> {
-        if (Prefs.SIZE.equals(key) || Prefs.LAYOUT.equals(key) || Prefs.STYLE.equals(key) || Prefs.ORDER.equals(key) || Prefs.TEXT.equals(key) || Prefs.UNIT.equals(key)
+        if (Prefs.SIZE.equals(key) || Prefs.SIZE_LEVEL.equals(key) || Prefs.LAYOUT.equals(key) || Prefs.STYLE.equals(key) || Prefs.ORDER.equals(key) || Prefs.TEXT.equals(key) || Prefs.UNIT.equals(key)
                 || Prefs.POS_V.equals(key) || Prefs.POS_H.equals(key)
                 || (key != null && key.startsWith("show"))) {
             fit = 1f;   // size or content changed: try the chosen size again

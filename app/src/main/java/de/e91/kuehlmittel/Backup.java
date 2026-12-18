@@ -50,6 +50,8 @@ final class Backup {
         if (!APP.equals(root.optString("app"))) throw new JSONException(T.t("This is not an OBD PiP backup", "Das ist keine OBD-PiP-Sicherung"));
         JSONObject settings = root.getJSONObject("settings");
         SharedPreferences.Editor ed = Prefs.get(c).edit();
+        // Backups from before 26.6 only know the 3-level size: use that one
+        if (!settings.has(Prefs.SIZE_LEVEL)) ed.remove(Prefs.SIZE_LEVEL);
         int n = 0;
         for (Iterator<String> it = settings.keys(); it.hasNext(); ) {
             String k = it.next();

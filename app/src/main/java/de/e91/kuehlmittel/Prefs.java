@@ -27,6 +27,15 @@ final class Prefs {
     // Zusätzliche Werte (an/aus)
     static final String SHOW_VOLT = "showVolt", SHOW_BOOST = "showBoost", SHOW_IAT = "showIat", SHOW_RPM = "showRpm", SHOW_DTC = "showDtc";
 
+    /** Overlay size in 7 levels (0 tiny … 6 extra large). Replaces the old 3-level SIZE (0 small, 1 medium, 2 large). */
+    static final String SIZE_LEVEL = "sizeLevel";
+    static final float[] SIZE_SCALE = {0.4f, 0.5f, 0.65f, 0.8f, 1.0f, 1.4f, 1.8f};
+
+    static int sizeLevel(SharedPreferences p) {
+        int v = p.contains(SIZE_LEVEL) ? p.getInt(SIZE_LEVEL, 4) : p.getInt(SIZE, 1) + 3;
+        return Math.max(0, Math.min(SIZE_SCALE.length - 1, v));
+    }
+
     static final float[] TEXT_SCALE = {0.85f, 1.0f, 1.2f, 1.4f};
 
     static float textScale(SharedPreferences p) { return TEXT_SCALE[Math.max(0, Math.min(3, p.getInt(TEXT, 1)))]; }

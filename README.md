@@ -58,7 +58,7 @@ settings under *2. Display → Position*. The overlay then snaps to that place a
 - **Order** of the values freely selectable
 - **Design**: numbers or round gauges
 - **Layout**: classic (coolant large), side by side or stacked
-- **Size** and **text size** set separately
+- **Size** in 7 levels from tiny to extra large, and **text size**, set separately
 - **Position**: drag freely, or a fixed position (top/middle/bottom × left/centre/right) for radios without touch
 - **Controls**: drag to move, tap to pause (frees the adapter for other OBD apps such as BimmerLink), long press opens
   the settings
@@ -96,7 +96,7 @@ afterwards.
 | Section | What to set |
 |---|---|
 | 1. OBD adapter | Adapter type (Bluetooth, Bluetooth LE, Wi-Fi) and the adapter itself |
-| 2. Display | Temperature unit (°C/°F), warning limit, size, text size, design, layout, position, values and their order, warning tone, autostart, demo mode |
+| 2. Display | Temperature unit (°C/°F), warning limit, size (− / +, 7 levels), text size, design, layout, position, values and their order, warning tone, autostart, demo mode |
 | 3. Start | Allow *Display over other apps*, start or stop the overlay |
 | 4. Reliable autostart | Accessibility service for radios that block the normal autostart |
 | 5. Update | Installed version, daily check on/off, search and install updates |

@@ -43,7 +43,9 @@ public class MainActivity extends Activity {
     private SharedPreferences p;
     private LinearLayout root;
     private TextView statusText, adapterText;
-    private RadioGroup transportGroup, sizeGroup;
+    private RadioGroup transportGroup;
+    private int sizeLevel;
+    private TextView sizeText;
     private int warn = 105;
     private ScrollView sv;
     private boolean skipSave;
@@ -149,18 +151,20 @@ public class MainActivity extends Activity {
         warnRow.addView(stepButton("+", 1));
         root.addView(warnRow);
         text(T.t("Size:", "Größe:"), 14);
-        sizeGroup = new RadioGroup(this);
-        sizeGroup.setOrientation(RadioGroup.HORIZONTAL);
-        String[] sizes = {T.t("Small", "Klein"), T.t("Medium", "Mittel"), T.t("Large", "Groß")};
-        for (int i = 0; i < 3; i++) {
-            RadioButton rb = ring(new RadioButton(this));
-            rb.setId(200 + i);
-            rb.setText(sizes[i]);
-            sizeGroup.addView(rb);
-        }
-        sizeGroup.check(200 + p.getInt(Prefs.SIZE, 1));
-        sizeGroup.setOnCheckedChangeListener((g, id) -> p.edit().putInt(Prefs.SIZE, id - 200).apply());
-        root.addView(sizeGroup);
+        sizeLevel = Prefs.sizeLevel(p);
+        LinearLayout sizeRow = new LinearLayout(this);
+        sizeRow.setOrientation(LinearLayout.HORIZONTAL);
+        sizeRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        sizeRow.addView(sizeButton("−", -1));
+        sizeText = new TextView(this);
+        sizeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        sizeText.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        sizeText.setGravity(android.view.Gravity.CENTER);
+        sizeText.setMinWidth(dp(150));
+        sizeText.setText(sizeName(sizeLevel));
+        sizeRow.addView(sizeText);
+        sizeRow.addView(sizeButton("+", 1));
+        root.addView(sizeRow);
         text(T.t("Text size (only the text, independent of the size above):", "Textgröße (nur die Schrift, unabhängig von der Größe oben):"), 14);
         RadioGroup textGroup = new RadioGroup(this);
         textGroup.setOrientation(RadioGroup.HORIZONTAL);
@@ -350,6 +354,25 @@ public class MainActivity extends Activity {
         for (int i = 0; i < g.getChildCount(); i++) g.getChildAt(i).setEnabled(on);
     }
 
+    private static String sizeName(int level) {
+        String[][] n = {{"Tiny", "Winzig"}, {"Extra small", "Sehr klein"}, {"Smaller", "Kleiner"}, {"Small", "Klein"},
+                {"Medium", "Mittel"}, {"Large", "Groß"}, {"Extra large", "Sehr groß"}};
+        return T.t(n[level][0], n[level][1]);
+    }
+
+    private Button sizeButton(String label, int step) {
+        Button b = ring(new Button(this));
+        b.setText(label);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        b.setOnClickListener(v -> {
+            sizeLevel = Math.max(0, Math.min(Prefs.SIZE_SCALE.length - 1, sizeLevel + step));
+            sizeText.setText(sizeName(sizeLevel));
+            save();
+        });
+        b.setLayoutParams(new LinearLayout.LayoutParams(dp(72), dp(56)));
+        return b;
+    }
+
     private Button stepButton(String label, int step) {
         Button b = ring(new Button(this));
         b.setText(label);
@@ -530,7 +553,8 @@ public class MainActivity extends Activity {
 
     private void save() {
         p.edit().putInt(Prefs.WARN, warn)
-                .putInt(Prefs.SIZE, sizeGroup.getCheckedRadioButtonId() - 200)
+                .putInt(Prefs.SIZE_LEVEL, sizeLevel)
+                .putInt(Prefs.SIZE, Math.max(0, Math.min(2, sizeLevel - 3)))   // for older app versions
                 .putBoolean(Prefs.BEEP, beepBox.isChecked())
                 .putBoolean(Prefs.AUTOSTART, autostartBox.isChecked())
                 .putBoolean(Prefs.DEMO, demoBox.isChecked())
