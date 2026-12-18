@@ -32,7 +32,7 @@ settings under *3. Position*. The overlay then snaps to that place and cannot be
 
 ![Fixed positions over CarPlay](docs/carplay-fixed.gif)
 
-![Position setting](docs/settings-position.png)
+![Position setting](docs/settings-position-2.png)
 
 ### Sizes
 

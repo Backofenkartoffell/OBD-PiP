@@ -35,7 +35,7 @@ eine feste Position wählen. Das Overlay springt dorthin und lässt sich nicht m
 
 ![Feste Positionen über CarPlay](docs/carplay-fixed.gif)
 
-![Einstellung Position](docs/settings-position.png)
+![Einstellung Position](docs/settings-position-2.png)
 
 <sub>Die Animationen und die Bilder der Einstellungen zeigen die englische Oberfläche.</sub>
 
