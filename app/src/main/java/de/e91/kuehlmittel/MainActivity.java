@@ -115,7 +115,26 @@ public class MainActivity extends Activity {
         button(T.t("Choose adapter", "Adapter auswählen"), v -> chooseAdapter());
 
         header(T.t("2. Display", "2. Anzeige"));
-        text(T.t("Warning (red + beep) from °C:", "Warnung (rot + Warnton) ab °C:"), 14);
+        text(T.t("Temperature unit:", "Temperatureinheit:"), 14);
+        RadioGroup unitGroup = new RadioGroup(this);
+        unitGroup.setOrientation(LinearLayout.HORIZONTAL);
+        String[] units = {T.t("Celsius (°C)", "Celsius (°C)"), T.t("Fahrenheit (°F)", "Fahrenheit (°F)")};
+        for (int i = 0; i < 2; i++) {
+            RadioButton rb = ring(new RadioButton(this));
+            rb.setId(610 + i);
+            rb.setText(units[i]);
+            unitGroup.addView(rb);
+        }
+        unitGroup.check(T.fahrenheit ? 611 : 610);
+        unitGroup.setOnCheckedChangeListener((g, id) -> {
+            if ((id == 611) == T.fahrenheit) return;
+            save();
+            T.fahrenheit = id == 611;
+            p.edit().putString(Prefs.UNIT, T.fahrenheit ? "f" : "c").apply();
+            reopen();   // redraw all texts in the new unit
+        });
+        root.addView(unitGroup);
+        text(T.t("Warning (red + beep) from:", "Warnung (rot + Warnton) ab:"), 14);
         warn = p.getInt(Prefs.WARN, 105);
         LinearLayout warnRow = new LinearLayout(this);
         warnRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -125,7 +144,7 @@ public class MainActivity extends Activity {
         warnText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         warnText.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         warnText.setPadding(dp(20), 0, dp(20), 0);
-        warnText.setText(warn + " °C");
+        warnText.setText(T.temp(warn));
         warnRow.addView(warnText);
         warnRow.addView(stepButton("+", 1));
         root.addView(warnRow);
@@ -222,7 +241,7 @@ public class MainActivity extends Activity {
         text(T.t("• Move the overlay: press and drag\n", "• Overlay verschieben: gedrückt halten und ziehen\n")
                 + T.t("• Tap: pause – frees the adapter, e.g. for BimmerLink. Tap again: resume\n", "• Kurz antippen: Pause – der Adapter wird freigegeben, z. B. für BimmerLink. Nochmal antippen: weiter\n")
                 + T.t("• Long press: open these settings\n", "• Lange drücken: diese Einstellungen öffnen\n")
-                + T.t("• Colours: blue < 70 °C, green normal, orange close to the warning limit, red from the warning limit", "• Farben: blau < 70 °C, grün normal, orange kurz vor der Warnschwelle, rot ab Warnschwelle"), 14);
+                + T.t("• Colours: blue < " + T.temp(70) + ", green normal, orange close to the warning limit, red from the warning limit", "• Farben: blau < " + T.temp(70) + ", grün normal, orange kurz vor der Warnschwelle, rot ab Warnschwelle"), 14);
 
         requestRuntimePermissions();
     }
@@ -307,7 +326,7 @@ public class MainActivity extends Activity {
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         b.setOnClickListener(v -> {
             warn = Math.max(70, Math.min(130, warn + step));
-            warnText.setText(warn + " °C");
+            warnText.setText(T.temp(warn));
             save();
         });
         b.setLayoutParams(new LinearLayout.LayoutParams(dp(72), dp(56)));
@@ -401,7 +420,7 @@ public class MainActivity extends Activity {
             case "cool": return new String[]{T.t("Coolant temperature (always on)", "Kühlmitteltemperatur (immer an)"), null};
             case "volt": return new String[]{T.t("Battery voltage (V)", "Batteriespannung (V)"), Prefs.SHOW_VOLT};
             case "boost": return new String[]{T.t("Boost (bar)", "Ladedruck (bar)"), Prefs.SHOW_BOOST};
-            case "iat": return new String[]{T.t("Intake air temperature (°C)", "Ansauglufttemperatur (°C)"), Prefs.SHOW_IAT};
+            case "iat": return new String[]{T.t("Intake air temperature", "Ansauglufttemperatur"), Prefs.SHOW_IAT};
             case "rpm": return new String[]{T.t("RPM", "Drehzahl (U/min)"), Prefs.SHOW_RPM};
             default: return new String[]{T.t("Engine fault memory (count)", "Fehlerspeicher Motor (Anzahl)"), Prefs.SHOW_DTC};
         }

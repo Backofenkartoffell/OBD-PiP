@@ -18,6 +18,7 @@ final class Prefs {
     static final String ORDER = "order";           // z. B. "cool,volt,boost,iat,rpm"
     static final String LAYOUT = "layout";         // 0 klassisch, 1 nebeneinander, 2 untereinander
     static final String DEMO = "demo";
+    static final String UNIT = "unit";             // c (Celsius, Standard) oder f (Fahrenheit)
     static final String LANG = "lang";             // en (Standard) oder de
     static final String X = "x", Y = "y";
     static final String USER_STOPPED = "userStopped";

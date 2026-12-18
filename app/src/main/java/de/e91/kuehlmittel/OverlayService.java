@@ -408,7 +408,7 @@ public class OverlayService extends Service {
     }
 
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (sp, key) -> {
-        if (Prefs.SIZE.equals(key) || Prefs.LAYOUT.equals(key) || Prefs.STYLE.equals(key) || Prefs.ORDER.equals(key) || Prefs.TEXT.equals(key)
+        if (Prefs.SIZE.equals(key) || Prefs.LAYOUT.equals(key) || Prefs.STYLE.equals(key) || Prefs.ORDER.equals(key) || Prefs.TEXT.equals(key) || Prefs.UNIT.equals(key)
                 || (key != null && key.startsWith("show"))) {
             fit = 1f;   // size or content changed: try the chosen size again
             ui.post(this::renderOverlay);
@@ -418,7 +418,7 @@ public class OverlayService extends Service {
     private void showTemp(int t) {
         int warn = prefs.getInt(Prefs.WARN, 105);
         int c = t < 70 ? BLUE : t >= warn ? RED : t >= warn - 5 ? ORANGE : GREEN;
-        show(t + " °C", c, t);
+        show(T.temp(t), c, t);
         if (t >= warn && prefs.getBoolean(Prefs.BEEP, true)) {
             long now = SystemClock.elapsedRealtime();
             if (now - lastBeep > 30000) {
@@ -521,7 +521,7 @@ public class OverlayService extends Service {
         if (d == null) { it.set("–", Double.NaN); return; }
         switch (it.pid) {
             case 0x0B: { double b = Math.max(0, d[0] - baro) / 100.0; it.set(fmt("%.2f bar", b), b); break; }
-            case 0x0F: it.set((d[0] - 40) + " °C", d[0] - 40); break;
+            case 0x0F: it.set(T.temp(d[0] - 40), d[0] - 40); break;
             case 0x0C: { int rpm = (d[0] * 256 + d[1]) / 4; it.set(rpm + T.t(" rpm", " U/min"), rpm); break; }
             case 0x01: { int n = d[0] & 0x7F; boolean mil = (d[0] & 0x80) != 0; it.set(n + (mil ? T.t(" MIL", " MKL") : ""), n); break; }
         }
@@ -533,7 +533,7 @@ public class OverlayService extends Service {
             switch (it.pid) {
                 case 0: { double v = 14.0 + load * 0.3; it.set(fmt("%.1f V", v), v); break; }
                 case 0x0B: { double b = load * 1.2; it.set(fmt("%.2f bar", b), b); break; }
-                case 0x0F: { int i = 15 + temp / 6; it.set(i + " °C", i); break; }
+                case 0x0F: { int i = 15 + temp / 6; it.set(T.temp(i), i); break; }
                 case 0x0C: { int r = 800 + (int) (load * 1800); it.set(r + T.t(" rpm", " U/min"), r); break; }
                 case 0x01: it.set("0", 0); break;
             }
@@ -550,7 +550,7 @@ public class OverlayService extends Service {
                 showTemp(demo);
                 demoItems(demo);
                 showExtra(extraList());
-                status = T.t("Demo mode – ", "Demo-Modus – ") + demo + " °C";
+                status = T.t("Demo mode – ", "Demo-Modus – ") + T.temp(demo);
                 sleep(1000);
                 continue;
             }
@@ -597,7 +597,7 @@ public class OverlayService extends Service {
                         if (v != null) {
                             fails = 0;
                             showTemp(v);
-                            status = T.t("Connected – ", "Verbunden – ") + v + " °C";
+                            status = T.t("Connected – ", "Verbunden – ") + T.temp(v);
                         } else {
                             fails++;
                             status = T.t("Unexpected answer: ", "Unerwartete Antwort: ") + r.replaceAll("\\s+", " ");

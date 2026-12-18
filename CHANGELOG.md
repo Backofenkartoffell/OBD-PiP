@@ -2,6 +2,11 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.4
+
+- **Temperature unit** selectable: Celsius (default) or Fahrenheit (section "2. Display"). Applies to coolant, intake
+  air, the warning limit and the status text. The settings and backups keep working as before.
+
 ## 26.3
 
 - **Language** selectable: English (default) or German ("Language / Sprache" at the top of the settings).

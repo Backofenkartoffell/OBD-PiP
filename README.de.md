@@ -42,6 +42,7 @@ oder CarPlay laufen.
 - **Update in der App** aus den GitHub-Releases, mit täglicher Prüfung
 - **Demo-Modus** zum Ausprobieren ohne Auto
 - **Sprache**: Englisch (Standard) oder Deutsch
+- **Temperatureinheit**: Celsius (Standard) oder Fahrenheit
 - **Dunkles Design** der Einstellungen
 - **Auto-Controller**: Einstellungen per Drehknopf oder Pfeiltasten bedienbar (z. B. iDrive/CCC-Controller), ohne Touch
 - **Sicherung**: Einstellungen in eine Datei speichern und wiederherstellen
@@ -73,7 +74,7 @@ deutschen Oberfläche.
 | Bereich | Was einstellen |
 |---|---|
 | 1. OBD-Adapter | Adapter-Typ (Bluetooth, Bluetooth LE, WLAN) und den Adapter selbst |
-| 2. Anzeige | Warnschwelle, Größe, Textgröße, Design, Anordnung, Werte und Reihenfolge, Warnton, Autostart, Demo-Modus |
+| 2. Anzeige | Temperatureinheit (°C/°F), Warnschwelle, Größe, Textgröße, Design, Anordnung, Werte und Reihenfolge, Warnton, Autostart, Demo-Modus |
 | 3. Starten | „Über anderen Apps einblenden“ erlauben, Overlay starten oder beenden |
 | 4. Zuverlässiger Autostart | Bedienungshilfe für Radios, die den normalen Autostart blockieren |
 | 5. Update | Installierte Version, tägliche Prüfung an/aus, Updates suchen und installieren |
