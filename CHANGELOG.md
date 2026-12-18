@@ -2,6 +2,15 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.8
+
+- **Settings cleaned up**: every section is a card, every setting a row with the same look (name left, value right as
+  ‹ value › or On/Off). New order: status and start at the top, then adapter, look, position, values, warning, general
+  (language, unit, autostart, demo), reliable autostart, update, backup.
+- **Made for a knob** (e.g. iDrive/CCC): each setting is one stop. Press to switch On/Off, or press, turn to change
+  the value, press again. Values are moved with the knob too. After switching language or unit the selection stays
+  on the same setting.
+
 ## 26.7
 
 - **Background transparency** of the overlay (section "2. Display"): 0 % (solid) to 100 % (no background) in steps

@@ -28,7 +28,7 @@ Real screenshots from an Android device showing CarPlay, with OBD PiP on top (de
 ![Dragging the overlay over CarPlay](docs/carplay-drag.gif)
 
 **Without a touch screen** (radios operated by a knob or keys, from version 26.5): choose a fixed position in the
-settings under *2. Display → Position*. The overlay then snaps to that place and cannot be moved by accident.
+settings under *3. Position*. The overlay then snaps to that place and cannot be moved by accident.
 
 ![Fixed positions over CarPlay](docs/carplay-fixed.gif)
 
@@ -36,7 +36,7 @@ settings under *2. Display → Position*. The overlay then snaps to that place a
 
 ### Sizes
 
-The overlay size is set with − / + in 7 levels (from version 26.6), from *Tiny* to *Extra large*:
+The overlay size is set with ‹ › in 7 levels (from version 26.6), from *Tiny* to *Extra large*:
 
 ![Overlay sizes over CarPlay](docs/carplay-sizes.gif)
 
@@ -61,7 +61,7 @@ background)*:
 - **Order** of the values freely selectable
 - **Design**: numbers or round gauges
 - **Layout**: classic (coolant large), side by side or stacked
-- **Background transparency** from solid to invisible (− / +, 6 steps)
+- **Background transparency** from solid to invisible (6 steps)
 - **Size** in 7 levels from tiny to extra large, and **text size**, set separately
 - **Position**: drag freely, or a fixed position (top/middle/bottom × left/centre/right) for radios without touch
 - **Controls**: drag to move, tap to pause (frees the adapter for other OBD apps such as BimmerLink), long press opens
@@ -89,7 +89,7 @@ background)*:
 1. Download the APK of the latest release from the [releases page](https://github.com/Backofenkartoffell/OBD-PiP/releases)
    (or from [`download/`](download/)), copy it to the radio (e.g. on a USB stick) and install it.
 2. Open the app and allow *Nearby devices* and *Notifications*.
-3. Tick *Demo mode*, tap *Start / restart overlay* and allow *Display over other apps*.
+3. Turn on *Demo mode* (section 6), tap *Start / restart overlay* and allow *Display over other apps*.
 4. Untick demo mode, choose the adapter type, tap *Choose adapter*, switch the ignition on, tap *Start / restart overlay*.
 
 An OBD adapter usually serves only one app at a time. To use another OBD app, tap the overlay (pause), and tap it again
@@ -97,29 +97,42 @@ afterwards.
 
 ## Setup (in the app)
 
+Every section is a card, every setting a row with its name on the left and its value on the right (‹ value › or
+On/Off).
+
 | Section | What to set |
 |---|---|
-| 1. OBD adapter | Adapter type (Bluetooth, Bluetooth LE, Wi-Fi) and the adapter itself |
-| 2. Display | Temperature unit (°C/°F), warning limit, size (− / +, 7 levels), background transparency, text size, design, layout, position, values and their order, warning tone, autostart, demo mode |
-| 3. Start | Allow *Display over other apps*, start or stop the overlay |
-| 4. Reliable autostart | Accessibility service for radios that block the normal autostart |
-| 5. Update | Installed version, daily check on/off, search and install updates |
-| 6. Backup | Save the settings to a file, restore them from a file |
-
-At the top of the screen: *Language / Sprache* (English or German).
+| (top) | Status, start or stop the overlay, allow *Display over other apps* |
+| 1. OBD adapter | Connection (Bluetooth, Bluetooth LE, Wi-Fi) and the adapter itself |
+| 2. Look | Design, layout, size (7 levels), text size, background transparency |
+| 3. Position | Free (drag) or fixed: top, middle or bottom × left, centre or right |
+| 4. Values and order | Which values are shown, and in which order |
+| 5. Warning | Warning limit, warning tone |
+| 6. General | Language / Sprache, temperature unit (°C/°F), autostart, demo mode |
+| 7. Reliable autostart | Accessibility service for radios that block the normal autostart |
+| 8. Update | Installed version, daily check on/off, search and install updates |
+| 9. Backup | Save the settings to a file, restore them from a file |
 
 ### Car controller
 
-The settings screen works without touch. Turning the knob (or the up/down/left/right keys) moves to the next or previous
-item, pressing it (enter/OK) clicks. The selected item has an orange frame. Whether a car's controller sends these keys
-to Android depends on the radio.
+The settings screen is made to work without touch (from version 26.8):
+
+- **Turn** the knob (or press the up/down/left/right keys): next or previous setting. The selected one has an orange frame.
+- **Press** (enter/OK) on an On/Off setting or one with two choices: switches it.
+- **Press** on a setting with ‹ ›: it turns orange. Now **turn** to change the value, **press** again (or Back) to finish.
+- Values in section 4: press on the value to switch it on or off; press on ▲▼, turn to move it, press again.
+
+![Changing the size with the knob](docs/settings-knob.png)
+
+Each setting is a single stop, so the whole screen is quick to go through. With touch, tap ‹ and › (or the value).
+Whether a car's controller sends these keys to Android depends on the radio.
 
 ### Updates
 
 Versions are named **year.number**: 26.1 is the first release of 2026, 26.2 the second, a bug fix becomes 26.2.1.
 What changed is in [CHANGELOG.md](CHANGELOG.md) and on the [releases page](https://github.com/Backofenkartoffell/OBD-PiP/releases).
 
-Under **5. Update** the app checks GitHub for a newer release (automatically once a day, can be turned off; the running
+Under **8. Update** the app checks GitHub for a newer release (automatically once a day, can be turned off; the running
 overlay shows a notification when one is available) and shows what changed. **Install update** downloads the APK and
 hands it to Android's installer. The first time, Android asks you to allow installs from this app. Settings are kept.
 
@@ -150,6 +163,7 @@ screen content.
 | `OverlayService.java` | floating window, OBD polling, warning tone, daily update check |
 | `GaugeView.java` | round gauge and warning triangle |
 | `MainActivity.java` | settings screen |
+| `SettingRow.java` | one setting row (‹ value › or On/Off), knob editing, shared look |
 | `Transport.java`, `ClassicTransport.java`, `BleTransport.java`, `WifiTransport.java` | connection to the adapter (ELM327 commands) |
 | `Updater.java`, `InstallReceiver.java` | update from GitHub releases |
 | `BootReceiver.java`, `StartService.java`, `StarterActivity.java` | autostart |

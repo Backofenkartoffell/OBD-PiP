@@ -30,18 +30,18 @@ Echte Screenshots von einem Android-Gerät mit CarPlay, darüber OBD PiP (Demo-W
 
 ![Overlay über CarPlay verschieben](docs/carplay-drag.gif)
 
-**Ohne Touchscreen** (Radios mit Drehknopf oder Tasten, ab Version 26.5): in den Einstellungen unter *2. Anzeige →
-Position* eine feste Position wählen. Das Overlay springt dorthin und lässt sich nicht mehr versehentlich verschieben.
+**Ohne Touchscreen** (Radios mit Drehknopf oder Tasten, ab Version 26.5): in den Einstellungen unter *3. Position*
+eine feste Position wählen. Das Overlay springt dorthin und lässt sich nicht mehr versehentlich verschieben.
 
 ![Feste Positionen über CarPlay](docs/carplay-fixed.gif)
 
 ![Einstellung Position](docs/settings-position.png)
 
-<sub>Die Animationen und das Bild der Einstellung zeigen die englische Oberfläche.</sub>
+<sub>Die Animationen und die Bilder der Einstellungen zeigen die englische Oberfläche.</sub>
 
 ### Größen
 
-Die Größe des Overlays wird mit − / + in 7 Stufen eingestellt (ab Version 26.6), von *Winzig* bis *Sehr groß*:
+Die Größe des Overlays wird mit ‹ › in 7 Stufen eingestellt (ab Version 26.6), von *Winzig* bis *Sehr groß*:
 
 ![Overlay-Größen über CarPlay](docs/carplay-sizes.gif)
 
@@ -68,7 +68,7 @@ Hintergrund)*:
 - **Reihenfolge** der Werte frei wählbar
 - **Design**: Zahlen oder Rundinstrumente
 - **Anordnung**: klassisch (Kühlmittel groß), nebeneinander oder untereinander
-- **Transparenz des Hintergrunds** von deckend bis unsichtbar (− / +, 6 Stufen)
+- **Transparenz des Hintergrunds** von deckend bis unsichtbar (6 Stufen)
 - **Größe** in 7 Stufen von winzig bis sehr groß und **Textgröße**, getrennt einstellbar
 - **Position**: frei verschiebbar oder fest (oben/Mitte/unten × links/Mitte/rechts) für Radios ohne Touch
 - **Bedienung**: ziehen zum Verschieben, kurz tippen für Pause (gibt den Adapter frei, z. B. für BimmerLink), lange drücken
@@ -96,7 +96,7 @@ Hintergrund)*:
 1. Die APK des neuesten Releases von der [Release-Seite](https://github.com/Backofenkartoffell/OBD-PiP/releases) (oder aus
    [`download/`](download/)) laden, auf das Radio kopieren (z. B. per USB-Stick) und installieren.
 2. App öffnen, „Geräte in der Nähe“ und „Benachrichtigungen“ erlauben.
-3. Oben „Deutsch“ wählen, „Demo-Modus (ohne Auto testen)“ anhaken, „Overlay starten / neu starten“ drücken und „Über anderen Apps einblenden“ erlauben.
+3. Unter „6. General“ bei „Language / Sprache“ Deutsch wählen, „Demo-Modus“ einschalten, „Overlay starten / neu starten“ drücken und „Über anderen Apps einblenden“ erlauben.
 4. Demo-Modus aus, Adapter-Typ wählen, „Adapter auswählen“ drücken, Zündung an, „Overlay starten / neu starten“.
 
 Ein OBD-Adapter bedient meist nur eine App gleichzeitig. Für eine andere OBD-App das Overlay kurz antippen (Pause) und
@@ -104,30 +104,46 @@ danach wieder antippen.
 
 ## Einrichten (in der App)
 
-Die App startet auf Englisch; oben unter „Language / Sprache“ lässt sich Deutsch einstellen. Die Namen unten sind die der
-deutschen Oberfläche.
+Die App startet auf Englisch; unter „6. General“ → „Language / Sprache“ lässt sich Deutsch einstellen. Die Namen unten
+sind die der deutschen Oberfläche. Jeder Bereich ist eine Karte, jede Einstellung eine Zeile: Name links, Wert rechts
+(‹ Wert › oder An/Aus).
 
 | Bereich | Was einstellen |
 |---|---|
-| 1. OBD-Adapter | Adapter-Typ (Bluetooth, Bluetooth LE, WLAN) und den Adapter selbst |
-| 2. Anzeige | Temperatureinheit (°C/°F), Warnschwelle, Größe (− / +, 7 Stufen), Transparenz des Hintergrunds, Textgröße, Design, Anordnung, Position, Werte und Reihenfolge, Warnton, Autostart, Demo-Modus |
-| 3. Starten | „Über anderen Apps einblenden“ erlauben, Overlay starten oder beenden |
-| 4. Zuverlässiger Autostart | Bedienungshilfe für Radios, die den normalen Autostart blockieren |
-| 5. Update | Installierte Version, tägliche Prüfung an/aus, Updates suchen und installieren |
-| 6. Sicherung | Einstellungen in eine Datei speichern bzw. aus einer Datei wiederherstellen |
+| (oben) | Status, Overlay starten oder beenden, „Über anderen Apps einblenden“ erlauben |
+| 1. OBD-Adapter | Verbindung (Bluetooth, Bluetooth LE, WLAN) und den Adapter selbst |
+| 2. Aussehen | Design, Anordnung, Größe (7 Stufen), Textgröße, Transparenz des Hintergrunds |
+| 3. Position | Frei (ziehen) oder fest: oben, Mitte oder unten × links, Mitte oder rechts |
+| 4. Werte und Reihenfolge | Welche Werte angezeigt werden und in welcher Reihenfolge |
+| 5. Warnung | Warnschwelle, Warnton |
+| 6. Allgemein | Language / Sprache, Temperatureinheit (°C/°F), Autostart, Demo-Modus |
+| 7. Zuverlässiger Autostart | Bedienungshilfe für Radios, die den normalen Autostart blockieren |
+| 8. Update | Installierte Version, tägliche Prüfung an/aus, Updates suchen und installieren |
+| 9. Sicherung | Einstellungen in eine Datei speichern bzw. aus einer Datei wiederherstellen |
 
 ### Auto-Controller
 
-Die Einstellungen gehen auch ohne Touch: Drehen am Knopf (bzw. Pfeiltasten hoch/runter/links/rechts) springt zum nächsten
-oder vorherigen Element, Drücken (Enter/OK) klickt. Das gewählte Element hat einen orangen Rahmen. Ob der Controller des
-Autos diese Tasten an Android weitergibt, hängt vom Radio ab.
+Die Einstellungen sind für die Bedienung ohne Touch gemacht (ab Version 26.8):
+
+- **Drehen** am Knopf (bzw. Pfeiltasten hoch/runter/links/rechts): nächste oder vorherige Einstellung. Die gewählte hat
+  einen orangen Rahmen.
+- **Drücken** (Enter/OK) bei An/Aus oder zwei Möglichkeiten: schaltet um.
+- **Drücken** bei einer Einstellung mit ‹ ›: sie wird orange. Jetzt **drehen**, um den Wert zu ändern, und nochmal
+  **drücken** (oder Zurück), um fertig zu sein.
+- Werte in Bereich 4: auf den Wert drücken schaltet ihn an oder aus; auf ▲▼ drücken, drehen zum Verschieben, nochmal
+  drücken.
+
+![Größe mit dem Drehknopf ändern](docs/settings-knob.png)
+
+Jede Einstellung ist nur ein Halt, so ist man schnell durch die ganze Seite. Mit Touch tippt man auf ‹ und › (oder den
+Wert). Ob der Controller des Autos diese Tasten an Android weitergibt, hängt vom Radio ab.
 
 ### Updates
 
 Versionen heißen **Jahr.Nummer**: 26.1 ist die erste Version 2026, 26.2 die zweite, eine Fehlerkorrektur wird 26.2.1.
 Was sich geändert hat, steht im [CHANGELOG.md](CHANGELOG.md) und auf der [Release-Seite](https://github.com/Backofenkartoffell/OBD-PiP/releases).
 
-Unter **5. Update** schaut die App bei GitHub nach einer neuen Version (automatisch einmal am Tag, abschaltbar; läuft das
+Unter **8. Update** schaut die App bei GitHub nach einer neuen Version (automatisch einmal am Tag, abschaltbar; läuft das
 Overlay, erscheint eine Benachrichtigung) und zeigt die Änderungen. **Update installieren** lädt die APK herunter und
 übergibt sie dem Android-Installer. Beim ersten Mal fragt Android, ob die App Updates installieren darf. Die Einstellungen
 bleiben erhalten.
@@ -158,6 +174,7 @@ Bildschirminhalte.
 | `OverlayService.java` | schwebendes Fenster, OBD-Abfrage, Warnton, tägliche Update-Prüfung |
 | `GaugeView.java` | Rundinstrument und Warndreieck |
 | `MainActivity.java` | Einstellungen |
+| `SettingRow.java` | eine Einstellungszeile (‹ Wert › oder An/Aus), Bedienung per Drehknopf, gemeinsames Aussehen |
 | `Transport.java`, `ClassicTransport.java`, `BleTransport.java`, `WifiTransport.java` | Verbindung zum Adapter (ELM327-Befehle) |
 | `Updater.java`, `InstallReceiver.java` | Update aus den GitHub-Releases |
 | `BootReceiver.java`, `StartService.java`, `StarterActivity.java` | Autostart |

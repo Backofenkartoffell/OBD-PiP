@@ -23,11 +23,8 @@ import android.util.TypedValue;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -43,19 +40,19 @@ public class MainActivity extends Activity {
     private SharedPreferences p;
     private LinearLayout root;
     private TextView statusText, adapterText;
-    private RadioGroup transportGroup;
     private int sizeLevel, transp;
     private TextView sizeText, transpText;
     private int warn = 105;
     private ScrollView sv;
     private boolean skipSave;
     private TextView warnText;
-    private CheckBox autostartBox, beepBox, demoBox;
+    private SettingRow autostartRow, beepRow, demoRow, updateAutoRow;
+    private LinearLayout cur;
+    private static final String EXTRA_FOCUS = "focus";
     private Button overlayPermBtn;
     private TextView accessText;
     private LinearLayout valuesBox;
     private TextView updateText, notesText;
-    private CheckBox updateAuto;
     private Button installBtn;
     private volatile Updater.Release available;
     private volatile String updateState = "";
@@ -72,207 +69,162 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         p = Prefs.get(this);
+        if (getActionBar() != null) getActionBar().hide();   // the first card shows the name
+        getWindow().setStatusBarColor(0xFF111316);
         sv = new ScrollView(this);
+        sv.setBackgroundColor(0xFF111316);
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(16), dp(20), dp(24));
+        root.setPadding(dp(12), dp(12), dp(12), dp(24));
         sv.addView(root);
         setContentView(sv);
+        cur = root;
 
+        // ---- Status and start ----
+        card(null, "OBD PiP");
         statusText = text("", 15);
+        statusText.setTextColor(0xFFFFFFFF);
         statusText.setPadding(dp(12), dp(10), dp(12), dp(10));
-        statusText.setBackgroundColor(0xFF2A2D31);
+        statusText.setBackground(Ui.round(this, 0xFF2A2D31, 10));
+        overlayPermBtn = button(T.t("Grant \"Display over other apps\" permission", "Berechtigung „Über anderen Apps einblenden“ erteilen"), v -> requestOverlayPermission());
+        LinearLayout startRow = new LinearLayout(this);
+        startRow.setOrientation(LinearLayout.HORIZONTAL);
+        cur.addView(startRow);
+        Button startBtn = makeButton(T.t("Start / restart overlay", "Overlay starten / neu starten"), v -> startOverlay(), 0xFF0A84FF);
+        Button stopBtn = makeButton(T.t("Stop overlay", "Overlay beenden"), v -> { save(); p.edit().putBoolean(Prefs.USER_STOPPED, true).apply(); stopService(new Intent(this, OverlayService.class)); }, 0xFF2E333A);
+        LinearLayout.LayoutParams half = new LinearLayout.LayoutParams(0, dp(56), 1);
+        half.topMargin = dp(8);
+        startRow.addView(startBtn, half);
+        LinearLayout.LayoutParams half2 = new LinearLayout.LayoutParams(0, dp(56), 1);
+        half2.topMargin = dp(8);
+        half2.leftMargin = dp(8);
+        startRow.addView(stopBtn, half2);
+        note(T.t("Car controller: turn = next setting, press = change. Settings with ‹ › : press, turn to change the value, press again.",
+                "Auto-Controller: Drehen = nächste Einstellung, Drücken = ändern. Einstellungen mit ‹ › : drücken, drehen zum Ändern, nochmal drücken."));
 
-        text("Language / Sprache:", 14);
-        RadioGroup langGroup = new RadioGroup(this);
-        langGroup.setOrientation(LinearLayout.HORIZONTAL);
-        String[] langs = {"English", "Deutsch"};
-        for (int i = 0; i < 2; i++) {
-            RadioButton rb = ring(new RadioButton(this));
-            rb.setId(600 + i);
-            rb.setText(langs[i]);
-            langGroup.addView(rb);
-        }
-        langGroup.check(T.de ? 601 : 600);
-        langGroup.setOnCheckedChangeListener((g, id) -> setLanguage(id == 601));
-        root.addView(langGroup);
-
-        header(T.t("1. OBD adapter", "1. OBD-Adapter"));
-        transportGroup = new RadioGroup(this);
-        String[] labels = {T.t("Bluetooth (classic, e.g. OBDLink, ELM327)", "Bluetooth (klassisch, z. B. OBDLink, ELM327)"), T.t("Bluetooth LE (e.g. Veepeak BLE, vLinker)", "Bluetooth LE (z. B. Veepeak BLE, vLinker)"), T.t("Wi-Fi adapter", "WLAN-Adapter")};
-        for (int i = 0; i < 3; i++) {
-            RadioButton rb = ring(new RadioButton(this));
-            rb.setId(100 + i);
-            rb.setText(labels[i]);
-            transportGroup.addView(rb);
-        }
-        int ti = java.util.Arrays.asList(TRANSPORTS).indexOf(p.getString(Prefs.TRANSPORT, "classic"));
-        transportGroup.check(100 + Math.max(0, ti));
-        transportGroup.setOnCheckedChangeListener((g, id) -> {
-            p.edit().putString(Prefs.TRANSPORT, TRANSPORTS[id - 100]).putString(Prefs.ADDRESS, "").putString(Prefs.NAME, "").apply();
-            refresh();
-        });
-        root.addView(transportGroup);
-        adapterText = text("", 14);
+        // ---- 1. Adapter ----
+        card("1", T.t("OBD adapter", "OBD-Adapter"));
+        int ti = Math.max(0, java.util.Arrays.asList(TRANSPORTS).indexOf(p.getString(Prefs.TRANSPORT, "classic")));
+        row(100, SettingRow.choice(this, T.t("Connection", "Verbindung"),
+                T.t("Bluetooth: OBDLink, ELM327 · LE: Veepeak BLE, vLinker", "Bluetooth: OBDLink, ELM327 · LE: Veepeak BLE, vLinker"),
+                new String[]{"Bluetooth", "Bluetooth LE", T.t("Wi-Fi", "WLAN")}, ti, v -> {
+                    p.edit().putString(Prefs.TRANSPORT, TRANSPORTS[v]).putString(Prefs.ADDRESS, "").putString(Prefs.NAME, "").apply();
+                    refresh();
+                }));
+        adapterText = note("");
+        adapterText.setPadding(dp(12), dp(4), dp(12), dp(4));
         button(T.t("Choose adapter", "Adapter auswählen"), v -> chooseAdapter());
 
-        header(T.t("2. Display", "2. Anzeige"));
-        text(T.t("Temperature unit:", "Temperatureinheit:"), 14);
-        RadioGroup unitGroup = new RadioGroup(this);
-        unitGroup.setOrientation(LinearLayout.HORIZONTAL);
-        String[] units = {T.t("Celsius (°C)", "Celsius (°C)"), T.t("Fahrenheit (°F)", "Fahrenheit (°F)")};
-        for (int i = 0; i < 2; i++) {
-            RadioButton rb = ring(new RadioButton(this));
-            rb.setId(610 + i);
-            rb.setText(units[i]);
-            unitGroup.addView(rb);
-        }
-        unitGroup.check(T.fahrenheit ? 611 : 610);
-        unitGroup.setOnCheckedChangeListener((g, id) -> {
-            if ((id == 611) == T.fahrenheit) return;
-            save();
-            T.fahrenheit = id == 611;
-            p.edit().putString(Prefs.UNIT, T.fahrenheit ? "f" : "c").apply();
-            reopen();   // redraw all texts in the new unit
-        });
-        root.addView(unitGroup);
-        text(T.t("Warning (red + beep) from:", "Warnung (rot + Warnton) ab:"), 14);
-        warn = p.getInt(Prefs.WARN, 105);
-        LinearLayout warnRow = new LinearLayout(this);
-        warnRow.setOrientation(LinearLayout.HORIZONTAL);
-        warnRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        warnRow.addView(stepButton("−", -1));
-        warnText = new TextView(this);
-        warnText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        warnText.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        warnText.setPadding(dp(20), 0, dp(20), 0);
-        warnText.setText(T.temp(warn));
-        warnRow.addView(warnText);
-        warnRow.addView(stepButton("+", 1));
-        root.addView(warnRow);
-        text(T.t("Size:", "Größe:"), 14);
+        // ---- 2. Look ----
+        card("2", T.t("Look", "Aussehen"));
+        row(400, SettingRow.choice(this, "Design", null,
+                new String[]{T.t("Numbers", "Zahlen"), T.t("Gauges", "Rundinstrumente")}, p.getInt(Prefs.STYLE, 0),
+                v -> p.edit().putInt(Prefs.STYLE, v).apply()));
+        row(300, SettingRow.choice(this, T.t("Layout", "Anordnung"),
+                T.t("Classic = coolant large, the rest small below", "Klassisch = Kühlmittel groß, Rest klein darunter"),
+                new String[]{T.t("Classic", "Klassisch"), T.t("Side by side", "Nebeneinander"), T.t("Stacked", "Untereinander")},
+                p.getInt(Prefs.LAYOUT, 0), v -> p.edit().putInt(Prefs.LAYOUT, v).apply()));
         sizeLevel = Prefs.sizeLevel(p);
-        LinearLayout sizeRow = new LinearLayout(this);
-        sizeRow.setOrientation(LinearLayout.HORIZONTAL);
-        sizeRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        sizeRow.addView(sizeButton("−", -1));
-        sizeText = new TextView(this);
-        sizeText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-        sizeText.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        sizeText.setGravity(android.view.Gravity.CENTER);
-        sizeText.setMinWidth(dp(150));
-        sizeText.setText(sizeName(sizeLevel));
-        sizeRow.addView(sizeText);
-        sizeRow.addView(sizeButton("+", 1));
-        root.addView(sizeRow);
-        text(T.t("Background transparency:", "Transparenz des Hintergrunds:"), 14);
+        row(800, SettingRow.number(this, T.t("Size", "Größe"), null, 0, Prefs.SIZE_SCALE.length - 1, sizeLevel,
+                MainActivity::sizeName, v -> { sizeLevel = v; save(); }));
+        row(500, SettingRow.choice(this, T.t("Text size", "Textgröße"),
+                T.t("Only the text, independent of the size", "Nur die Schrift, unabhängig von der Größe"),
+                new String[]{T.t("Small", "Klein"), "Normal", T.t("Large", "Groß"), T.t("Extra large", "Sehr groß")},
+                p.getInt(Prefs.TEXT, 1), v -> p.edit().putInt(Prefs.TEXT, v).apply()));
         transp = Prefs.transp(p);
-        LinearLayout transpRow = new LinearLayout(this);
-        transpRow.setOrientation(LinearLayout.HORIZONTAL);
-        transpRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        transpRow.addView(transpButton("−", -1));
-        transpText = new TextView(this);
-        transpText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-        transpText.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        transpText.setGravity(android.view.Gravity.CENTER);
-        transpText.setMinWidth(dp(150));
-        transpText.setText(transpName(transp));
-        transpRow.addView(transpText);
-        transpRow.addView(transpButton("+", 1));
-        root.addView(transpRow);
-        text(T.t("Text size (only the text, independent of the size above):", "Textgröße (nur die Schrift, unabhängig von der Größe oben):"), 14);
-        RadioGroup textGroup = new RadioGroup(this);
-        textGroup.setOrientation(RadioGroup.HORIZONTAL);
-        String[] texts = {T.t("Small", "Klein"), "Normal", T.t("Large", "Groß"), T.t("Extra large", "Sehr groß")};
-        for (int i = 0; i < 4; i++) {
-            RadioButton rb = ring(new RadioButton(this));
-            rb.setId(500 + i);
-            rb.setText(texts[i]);
-            textGroup.addView(rb);
-        }
-        textGroup.check(500 + p.getInt(Prefs.TEXT, 1));
-        textGroup.setOnCheckedChangeListener((g, id) -> p.edit().putInt(Prefs.TEXT, id - 500).apply());
-        root.addView(textGroup);
-        text("Design:", 14);
-        RadioGroup styleGroup = new RadioGroup(this);
-        styleGroup.setOrientation(RadioGroup.HORIZONTAL);
-        String[] styles = {T.t("Standard (numbers)", "Standard (Zahlen)"), T.t("Gauges", "Rundinstrumente (Gauge)")};
-        for (int i = 0; i < 2; i++) {
-            RadioButton rb = ring(new RadioButton(this));
-            rb.setId(400 + i);
-            rb.setText(styles[i]);
-            styleGroup.addView(rb);
-        }
-        styleGroup.check(400 + p.getInt(Prefs.STYLE, 0));
-        styleGroup.setOnCheckedChangeListener((g, id) -> p.edit().putInt(Prefs.STYLE, id - 400).apply());
-        root.addView(styleGroup);
-        text(T.t("Layout:", "Anordnung:"), 14);
-        RadioGroup layoutGroup = new RadioGroup(this);
-        String[] layouts = {T.t("Classic (coolant large, the rest small below)", "Klassisch (Kühlmittel groß, Rest klein darunter)"), T.t("Side by side (all values the same size)", "Nebeneinander (alle Werte gleich groß)"), T.t("Stacked (all values the same size)", "Untereinander (alle Werte gleich groß)")};
-        for (int i = 0; i < 3; i++) {
-            RadioButton rb = ring(new RadioButton(this));
-            rb.setId(300 + i);
-            rb.setText(layouts[i]);
-            layoutGroup.addView(rb);
-        }
-        layoutGroup.check(300 + p.getInt(Prefs.LAYOUT, 0));
-        layoutGroup.setOnCheckedChangeListener((g, id) -> p.edit().putInt(Prefs.LAYOUT, id - 300).apply());
-        root.addView(layoutGroup);
-        text(T.t("Position (fixed positions need no touch screen):", "Position (feste Positionen brauchen keinen Touchscreen):"), 14);
+        row(810, SettingRow.number(this, T.t("Transparency", "Transparenz"), T.t("Of the background", "Des Hintergrunds"),
+                0, Prefs.TRANSP_STEPS - 1, transp, MainActivity::transpName, v -> { transp = v; save(); }));
+
+        // ---- 3. Position ----
+        card("3", "Position");
+        note(T.t("Fixed positions need no touch screen.", "Feste Positionen brauchen keinen Touchscreen."));
         String[] vPos = {T.t("Free (drag)", "Frei (ziehen)"), T.t("Top", "Oben"), T.t("Middle", "Mitte"), T.t("Bottom", "Unten")};
-        RadioGroup vGroup = radioRow(vPos, 700, p.getInt(Prefs.POS_V, 0));
         String[] hPos = {T.t("Left", "Links"), T.t("Centre", "Mitte"), T.t("Right", "Rechts")};
-        RadioGroup hGroup = radioRow(hPos, 710, p.getInt(Prefs.POS_H, 0));
-        setGroupEnabled(hGroup, p.getInt(Prefs.POS_V, 0) != 0);
-        vGroup.setOnCheckedChangeListener((g, id) -> {
-            p.edit().putInt(Prefs.POS_V, id - 700).apply();
-            setGroupEnabled(hGroup, id != 700);
-        });
-        hGroup.setOnCheckedChangeListener((g, id) -> p.edit().putInt(Prefs.POS_H, id - 710).apply());
-        text(T.t("Values and order (tick = show, arrows = move):", "Werte und Reihenfolge (Haken = anzeigen, Pfeile = verschieben):"), 14);
+        SettingRow hRow = SettingRow.choice(this, T.t("Horizontal", "Waagerecht"), null, hPos, p.getInt(Prefs.POS_H, 0),
+                v -> p.edit().putInt(Prefs.POS_H, v).apply());
+        row(700, SettingRow.choice(this, T.t("Vertical", "Senkrecht"), null, vPos, p.getInt(Prefs.POS_V, 0), v -> {
+            p.edit().putInt(Prefs.POS_V, v).apply();
+            hRow.setEnabled(v != 0);
+        }));
+        row(710, hRow);
+        hRow.setEnabled(p.getInt(Prefs.POS_V, 0) != 0);
+
+        // ---- 4. Values ----
+        card("4", T.t("Values and order", "Werte und Reihenfolge"));
+        note(T.t("On/off: tap or press. Order: ▲ ▼, or with the knob press ▲▼, turn, press again.",
+                "An/Aus: antippen oder drücken. Reihenfolge: ▲ ▼, oder mit dem Knopf ▲▼ drücken, drehen, nochmal drücken."));
         valuesBox = new LinearLayout(this);
         valuesBox.setOrientation(LinearLayout.VERTICAL);
-        root.addView(valuesBox);
+        cur.addView(valuesBox);
         renderValues();
-        text(T.t("Fault memory: shows the number of emission-related faults stored in the engine control unit (OBD). \"MIL\" = check engine light on. Faults of other control units (airbag, ABS …) and all details still need a full diagnostic app.", "Fehlerspeicher: zeigt die Anzahl der abgasrelevanten Fehler im Motorsteuergerät (OBD). „MKL“ = Motorkontrollleuchte an. Fehler anderer Steuergeräte (Airbag, ABS …) und alle Details liest du weiter mit BimmerLink."), 13);
-        text(T.t("If your engine does not provide a value, the overlay shows \"n/a\".", "Liefert dein Motor einen Wert nicht, zeigt das Overlay dafür „n. v.“."), 13);
-        beepBox = check(T.t("Beep when the limit is exceeded", "Warnton bei Überschreitung"), p.getBoolean(Prefs.BEEP, true));
-        autostartBox = check(T.t("Start automatically when the radio boots", "Beim Hochfahren des Radios automatisch starten"), p.getBoolean(Prefs.AUTOSTART, true));
-        demoBox = check(T.t("Demo mode (test without a car)", "Demo-Modus (ohne Auto testen)"), p.getBoolean(Prefs.DEMO, false));
+        note(T.t("Fault memory: shows the number of emission-related faults stored in the engine control unit (OBD). \"MIL\" = check engine light on. Faults of other control units (airbag, ABS …) and all details still need a full diagnostic app.", "Fehlerspeicher: zeigt die Anzahl der abgasrelevanten Fehler im Motorsteuergerät (OBD). „MKL“ = Motorkontrollleuchte an. Fehler anderer Steuergeräte (Airbag, ABS …) und alle Details liest du weiter mit BimmerLink."));
+        note(T.t("If your engine does not provide a value, the overlay shows \"n/a\".", "Liefert dein Motor einen Wert nicht, zeigt das Overlay dafür „n. v.“."));
 
-        header(T.t("3. Start", "3. Starten"));
-        overlayPermBtn = button(T.t("Grant \"Display over other apps\" permission", "Berechtigung „Über anderen Apps einblenden“ erteilen"), v -> requestOverlayPermission());
-        button(T.t("Start / restart overlay", "Overlay starten / neu starten"), v -> startOverlay());
-        button(T.t("Stop overlay", "Overlay beenden"), v -> { save(); p.edit().putBoolean(Prefs.USER_STOPPED, true).apply(); stopService(new Intent(this, OverlayService.class)); });
+        // ---- 5. Warning ----
+        card("5", T.t("Warning", "Warnung"));
+        warn = p.getInt(Prefs.WARN, 105);
+        row(820, SettingRow.number(this, T.t("Warning from", "Warnung ab"), T.t("Coolant turns red", "Kühlmittel wird rot"),
+                70, 130, warn, T::temp, v -> { warn = v; save(); }));
+        beepRow = row(830, SettingRow.toggle(this, T.t("Beep when the limit is exceeded", "Warnton bei Überschreitung"), null,
+                p.getBoolean(Prefs.BEEP, true), v -> save()));
 
-        header(T.t("4. Reliable autostart", "4. Zuverlässiger Autostart"));
-        accessText = text("", 14);
+        // ---- 6. General ----
+        card("6", T.t("General", "Allgemein"));
+        row(600, SettingRow.choice(this, "Language / Sprache", null, new String[]{"English", "Deutsch"}, T.de ? 1 : 0,
+                v -> setLanguage(v == 1)));
+        row(610, SettingRow.choice(this, T.t("Temperature unit", "Temperatureinheit"), null,
+                new String[]{"Celsius (°C)", "Fahrenheit (°F)"}, T.fahrenheit ? 1 : 0, v -> {
+                    if ((v == 1) == T.fahrenheit) return;
+                    save();
+                    T.fahrenheit = v == 1;
+                    p.edit().putString(Prefs.UNIT, T.fahrenheit ? "f" : "c").apply();
+                    reopen(610);   // redraw all texts in the new unit
+                }));
+        autostartRow = row(840, SettingRow.toggle(this, T.t("Start automatically when the radio boots", "Beim Hochfahren des Radios automatisch starten"), null,
+                p.getBoolean(Prefs.AUTOSTART, true), v -> save()));
+        demoRow = row(850, SettingRow.toggle(this, T.t("Demo mode", "Demo-Modus"), T.t("Test without a car", "Ohne Auto testen"),
+                p.getBoolean(Prefs.DEMO, false), v -> save()));
+
+        // ---- 7. Reliable autostart ----
+        card("7", T.t("Reliable autostart", "Zuverlässiger Autostart"));
+        accessText = note("");
         button(T.t("Turn on accessibility service \"OBD PiP Autostart\"", "Bedienungshilfe „OBD PiP Autostart“ einschalten"), v -> {
             try { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
             catch (Exception e) { toast(T.t("Please turn it on in Settings under Accessibility", "Bitte in den Einstellungen unter Bedienungshilfen einschalten")); }
         });
 
-        header("5. Update");
-        updateText = text("", 14);
-        updateAuto = check(T.t("Check for updates automatically once a day", "Einmal am Tag automatisch nach Updates suchen"), p.getBoolean(Prefs.AUTO_UPDATE, true));
+        // ---- 8. Update ----
+        card("8", "Update");
+        updateText = note("");
+        updateText.setTextColor(0xFFFFFFFF);
+        updateAutoRow = row(860, SettingRow.toggle(this, T.t("Check once a day", "Einmal am Tag prüfen"), T.t("Automatically", "Automatisch"),
+                p.getBoolean(Prefs.AUTO_UPDATE, true), v -> save()));
         button(T.t("Check for updates", "Nach Updates suchen"), v -> checkUpdate());
         installBtn = button(T.t("Install update", "Update installieren"), v -> installUpdate());
+        installBtn.setBackground(Ui.buttonBg(this, 0xFF0A84FF));
         installBtn.setVisibility(View.GONE);
-        notesText = text("", 13);
+        notesText = note("");
         notesText.setVisibility(View.GONE);
 
-        header(T.t("6. Backup", "6. Sicherung"));
-        text(T.t("Saves all settings (adapter, display, values, order …) to a file, e.g. before a reset of the radio.",
-                "Speichert alle Einstellungen (Adapter, Anzeige, Werte, Reihenfolge …) in einer Datei, z. B. vor einem Zurücksetzen des Radios."), 13);
+        // ---- 9. Backup ----
+        card("9", T.t("Backup", "Sicherung"));
+        note(T.t("Saves all settings (adapter, display, values, order …) to a file, e.g. before a reset of the radio.",
+                "Speichert alle Einstellungen (Adapter, Anzeige, Werte, Reihenfolge …) in einer Datei, z. B. vor einem Zurücksetzen des Radios."));
         button(T.t("Save settings to a file", "Einstellungen in Datei sichern"), v -> backupSave());
         button(T.t("Restore settings from a file", "Einstellungen aus Datei wiederherstellen"), v -> backupLoad());
 
-        header(T.t("How to use", "Bedienung"));
-        text(T.t("• Move the overlay: press and drag\n", "• Overlay verschieben: gedrückt halten und ziehen\n")
+        // ---- Help ----
+        card("?", T.t("How to use", "Bedienung"));
+        note(T.t("• Move the overlay: press and drag (or choose a fixed position)\n", "• Overlay verschieben: gedrückt halten und ziehen (oder feste Position wählen)\n")
                 + T.t("• Tap: pause – frees the adapter, e.g. for BimmerLink. Tap again: resume\n", "• Kurz antippen: Pause – der Adapter wird freigegeben, z. B. für BimmerLink. Nochmal antippen: weiter\n")
                 + T.t("• Long press: open these settings\n", "• Lange drücken: diese Einstellungen öffnen\n")
-                + T.t("• Colours: blue < " + T.temp(70) + ", green normal, orange close to the warning limit, red from the warning limit", "• Farben: blau < " + T.temp(70) + ", grün normal, orange kurz vor der Warnschwelle, rot ab Warnschwelle"), 14);
+                + T.t("• Colours: blue < " + T.temp(70) + ", green normal, orange close to the warning limit, red from the warning limit", "• Farben: blau < " + T.temp(70) + ", grün normal, orange kurz vor der Warnschwelle, rot ab Warnschwelle"));
 
+        int focus = getIntent().getIntExtra(EXTRA_FOCUS, 0);
+        if (focus != 0) {
+            View f = findViewById(focus);
+            if (f != null) h.post(() -> { f.requestFocus(); });
+        }
         requestRuntimePermissions();
     }
 
@@ -286,18 +238,18 @@ public class MainActivity extends Activity {
             stopService(new Intent(this, OverlayService.class));
             h.postDelayed(() -> OverlayService.start(getApplicationContext()), 300);
         }
-        reopen();
+        reopen(600);
     }
 
     /**
-     * Opens this screen anew from the saved settings. Not recreate(): that would put back the old
-     * state of the radio buttons, and their listeners would write the old values over the new ones.
+     * Opens this screen anew from the saved settings so every text is redrawn. The setting with the
+     * given id gets the focus again, so a car controller stays where it was.
      */
-    private void reopen() {
+    private void reopen(int focusId) {
         skipSave = true;
         finish();
         overridePendingTransition(0, 0);
-        startActivity(new Intent(this, MainActivity.class));
+        startActivity(new Intent(this, MainActivity.class).putExtra(EXTRA_FOCUS, focusId));
         overridePendingTransition(0, 0);
     }
 
@@ -311,33 +263,55 @@ public class MainActivity extends Activity {
 
     // ---------- Car controller (iDrive knob, steering wheel keys, D-pad) ----------
 
-    /** Bright frame around the control that the knob is on; invisible when using touch. */
-    private <V extends View> V ring(V v) {
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-        g.setColor(0x22FF9F0A);
-        g.setStroke(dp(3), 0xFFFF9F0A);
-        g.setCornerRadius(dp(8));
-        android.graphics.drawable.StateListDrawable st = new android.graphics.drawable.StateListDrawable();
-        st.addState(new int[]{android.R.attr.state_focused}, g);
-        st.addState(new int[]{}, new android.graphics.drawable.ColorDrawable(0));
-        v.setForeground(st);
-        return v;
+    private <V extends View> V ring(V v) { return Ui.ring(v); }
+
+    /** The row the knob is editing right now (null = turning moves between settings). */
+    private Ui.Editable editing;
+
+    private void setEditing(Ui.Editable e) {
+        if (editing != null) editing.setEditing(false);
+        editing = e;
+        if (e != null) e.setEditing(true);
+    }
+
+    @Override public boolean dispatchTouchEvent(android.view.MotionEvent ev) {
+        if (editing != null) setEditing(null);
+        return super.dispatchTouchEvent(ev);
     }
 
     /**
-     * Turning the knob (or pressing up/down/left/right) walks through all controls one after
-     * another, top to bottom, so every option is reachable without touch. Pressing the knob
-     * (OK / Enter) clicks, Back leaves the screen.
+     * Turning the knob (or pressing up/down/left/right) walks through all settings one after
+     * another, top to bottom. Pressing the knob (OK / Enter) switches on/off, or starts editing a
+     * setting with ‹ ›: then turning changes the value and another press (or Back) finishes.
      */
     @Override public boolean dispatchKeyEvent(android.view.KeyEvent e) {
         int k = e.getKeyCode();
+        boolean down = e.getAction() == android.view.KeyEvent.ACTION_DOWN;
+        boolean ok = k == android.view.KeyEvent.KEYCODE_ENTER || k == android.view.KeyEvent.KEYCODE_DPAD_CENTER
+                || k == android.view.KeyEvent.KEYCODE_NUMPAD_ENTER;
         int dir = 0;
         if (k == android.view.KeyEvent.KEYCODE_DPAD_DOWN || k == android.view.KeyEvent.KEYCODE_DPAD_RIGHT) dir = View.FOCUS_FORWARD;
         else if (k == android.view.KeyEvent.KEYCODE_DPAD_UP || k == android.view.KeyEvent.KEYCODE_DPAD_LEFT) dir = View.FOCUS_BACKWARD;
+
+        if (editing != null) {
+            if (dir != 0) { if (down) editing.step(dir == View.FOCUS_FORWARD ? 1 : -1); return true; }
+            if (ok || k == android.view.KeyEvent.KEYCODE_BACK || k == android.view.KeyEvent.KEYCODE_ESCAPE) {
+                if (!down) setEditing(null);
+                return true;
+            }
+        }
+        View f = getCurrentFocus();
+        if (ok && f instanceof Ui.Editable) {
+            // Act when the knob is released, so the same press cannot also end the editing again.
+            if (!down) {
+                if (f instanceof SettingRow && (((SettingRow) f).isToggle() || ((SettingRow) f).choices() == 2)) ((SettingRow) f).step(1);
+                else setEditing((Ui.Editable) f);
+            }
+            return true;
+        }
         if (dir == 0) return super.dispatchKeyEvent(e);
-        if (e.getAction() == android.view.KeyEvent.ACTION_DOWN) {
-            View cur = getCurrentFocus();
-            View next = cur == null ? null : cur.focusSearch(dir);
+        if (down) {
+            View next = f == null ? null : f.focusSearch(dir);
             if (next == null) {
                 java.util.ArrayList<View> all = root.getFocusables(View.FOCUS_FORWARD);
                 if (!all.isEmpty()) next = dir == View.FOCUS_FORWARD ? all.get(0) : all.get(all.size() - 1);
@@ -350,25 +324,6 @@ public class MainActivity extends Activity {
         return true;
     }
 
-    /** A horizontal row of radio buttons with ids base, base+1, … */
-    private RadioGroup radioRow(String[] labels, int base, int checked) {
-        RadioGroup g = new RadioGroup(this);
-        g.setOrientation(RadioGroup.HORIZONTAL);
-        for (int i = 0; i < labels.length; i++) {
-            RadioButton rb = ring(new RadioButton(this));
-            rb.setId(base + i);
-            rb.setText(labels[i]);
-            g.addView(rb);
-        }
-        g.check(base + Math.max(0, Math.min(labels.length - 1, checked)));
-        root.addView(g);
-        return g;
-    }
-
-    private static void setGroupEnabled(RadioGroup g, boolean on) {
-        for (int i = 0; i < g.getChildCount(); i++) g.getChildAt(i).setEnabled(on);
-    }
-
     private static String sizeName(int level) {
         String[][] n = {{"Tiny", "Winzig"}, {"Extra small", "Sehr klein"}, {"Smaller", "Kleiner"}, {"Small", "Klein"},
                 {"Medium", "Mittel"}, {"Large", "Groß"}, {"Extra large", "Sehr groß"}};
@@ -377,47 +332,8 @@ public class MainActivity extends Activity {
 
     private static String transpName(int step) {
         return step == 0 ? T.t("0 % (solid)", "0 % (deckend)")
-                : step == Prefs.TRANSP_STEPS - 1 ? T.t("100 % (no background)", "100 % (kein Hintergrund)")
+                : step == Prefs.TRANSP_STEPS - 1 ? T.t("100 % (none)", "100 % (keiner)")
                 : (step * 20) + " %";
-    }
-
-    private Button transpButton(String label, int step) {
-        Button b = ring(new Button(this));
-        b.setText(label);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        b.setOnClickListener(v -> {
-            transp = Math.max(0, Math.min(Prefs.TRANSP_STEPS - 1, transp + step));
-            transpText.setText(transpName(transp));
-            save();
-        });
-        b.setLayoutParams(new LinearLayout.LayoutParams(dp(72), dp(56)));
-        return b;
-    }
-
-    private Button sizeButton(String label, int step) {
-        Button b = ring(new Button(this));
-        b.setText(label);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        b.setOnClickListener(v -> {
-            sizeLevel = Math.max(0, Math.min(Prefs.SIZE_SCALE.length - 1, sizeLevel + step));
-            sizeText.setText(sizeName(sizeLevel));
-            save();
-        });
-        b.setLayoutParams(new LinearLayout.LayoutParams(dp(72), dp(56)));
-        return b;
-    }
-
-    private Button stepButton(String label, int step) {
-        Button b = ring(new Button(this));
-        b.setText(label);
-        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
-        b.setOnClickListener(v -> {
-            warn = Math.max(70, Math.min(130, warn + step));
-            warnText.setText(T.temp(warn));
-            save();
-        });
-        b.setLayoutParams(new LinearLayout.LayoutParams(dp(72), dp(56)));
-        return b;
     }
 
     // ---------- Backup ----------
@@ -472,32 +388,86 @@ public class MainActivity extends Activity {
             stopService(new Intent(this, OverlayService.class));
             h.postDelayed(() -> OverlayService.start(getApplicationContext()), 300);
         }
-        reopen();
+        reopen(0);
     }
 
-    // ---------- UI-Helfer ----------
+    // ---------- UI helpers ----------
+
+    /** Starts a new section: a rounded card with a number badge and a title. Following views go into it. */
+    private void card(String num, String title) {
+        LinearLayout c = new LinearLayout(this);
+        c.setOrientation(LinearLayout.VERTICAL);
+        c.setPadding(dp(12), dp(12), dp(12), dp(12));
+        c.setBackground(Ui.round(this, 0xFF1C1F24, 16));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = dp(12);
+        root.addView(c, lp);
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        head.setPadding(dp(4), 0, 0, dp(6));
+        if (num != null) {
+            TextView badge = new TextView(this);
+            badge.setText(num);
+            badge.setGravity(android.view.Gravity.CENTER);
+            badge.setTextColor(0xFF111316);
+            badge.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+            badge.setBackground(Ui.round(this, SettingRow.ACCENT, 14));
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(dp(28), dp(28));
+            bp.rightMargin = dp(10);
+            head.addView(badge, bp);
+        }
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        t.setTextColor(0xFFFFFFFF);
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        head.addView(t);
+        c.addView(head);
+        cur = c;
+    }
+
+    private SettingRow row(int id, SettingRow r) {
+        r.setId(id);
+        cur.addView(r, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        return r;
+    }
 
     private TextView text(String s, int sp) {
         TextView t = new TextView(this);
         t.setText(s);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
-        t.setPadding(0, dp(4), 0, dp(4));
-        root.addView(t);
+        t.setPadding(dp(4), dp(4), dp(4), dp(4));
+        cur.addView(t);
         return t;
     }
 
-    private void header(String s) {
-        TextView t = text(s, 18);
-        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        t.setPadding(0, dp(18), 0, dp(4));
+    /** Explanation text in grey. */
+    private TextView note(String s) {
+        TextView t = text(s, 14);
+        t.setTextColor(0xFFA8ADB3);
+        return t;
     }
 
-    private Button button(String s, View.OnClickListener l) {
+    private Button makeButton(String s, View.OnClickListener l, int color) {
         Button b = ring(new Button(this));
         b.setText(s);
         b.setAllCaps(false);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        b.setTextColor(0xFFFFFFFF);
+        b.setBackground(Ui.buttonBg(this, color));
+        b.setStateListAnimator(null);
+        b.setPadding(dp(12), 0, dp(12), 0);
         b.setOnClickListener(l);
-        root.addView(b);
+        return b;
+    }
+
+    private Button button(String s, View.OnClickListener l) {
+        Button b = makeButton(s, l, 0xFF2E333A);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(56));
+        lp.topMargin = dp(8);
+        cur.addView(b, lp);
         return b;
     }
 
@@ -513,12 +483,68 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Liste der Werte: an/aus und Reihenfolge mit ▲/▼. */
+    /** ▲▼ handle of one value: tap the arrows, or press it with the knob and turn to move the value. */
+    private final class MoveHandle extends LinearLayout implements Ui.Editable {
+        final int idx, count;
+        final TextView up, down;
+
+        MoveHandle(int idx, int count) {
+            super(MainActivity.this);
+            this.idx = idx; this.count = count;
+            setOrientation(HORIZONTAL);
+            setGravity(android.view.Gravity.CENTER_VERTICAL);
+            setPadding(dp(4), dp(4), dp(4), dp(4));
+            setFocusable(true);
+            setClickable(true);
+            setContentDescription(T.t("Move ", "Verschieben ") + (idx + 1));
+            ring(this);
+            up = arrowView("▲", idx > 0, -1);
+            down = arrowView("▼", idx < count - 1, 1);
+            addView(up);
+            addView(down);
+        }
+
+        private TextView arrowView(String s, boolean on, int d) {
+            TextView t = new TextView(MainActivity.this);
+            t.setText(s);
+            t.setGravity(android.view.Gravity.CENTER);
+            t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+            t.setTextColor(0xFFDDDDDD);
+            t.setBackground(Ui.round(MainActivity.this, 0xFF2E333A, 10));
+            t.setAlpha(on ? 1f : 0.3f);
+            t.setOnClickListener(v -> step(d));
+            t.setFocusable(false);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(52), dp(48));
+            lp.leftMargin = dp(4);
+            t.setLayoutParams(lp);
+            return t;
+        }
+
+        @Override public void step(int d) {
+            int to = idx + d;
+            if (to < 0 || to >= count) return;
+            boolean wasEditing = editing == this;
+            if (wasEditing) editing = null;
+            move(idx, d);
+            MoveHandle h2 = handles.get(to);
+            if (wasEditing) { h2.requestFocus(); MainActivity.this.setEditing(h2); }
+        }
+
+        @Override public void setEditing(boolean on) {
+            setBackground(on ? Ui.round(MainActivity.this, 0x33FF9F0A, 10) : null);
+            up.setTextColor(on ? SettingRow.ACCENT : 0xFFDDDDDD);
+            down.setTextColor(on ? SettingRow.ACCENT : 0xFFDDDDDD);
+        }
+    }
+
+    private final List<MoveHandle> handles = new ArrayList<>();
+
+    /** List of the values: on/off and order. */
     private void renderValues() {
         valuesBox.removeAllViews();
+        handles.clear();
         List<String> order = Prefs.order(p);
         for (int i = 0; i < order.size(); i++) {
-            final int idx = i;
             String[] v = value(order.get(i));
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
@@ -527,31 +553,24 @@ public class MainActivity extends Activity {
             if (v[1] == null) {
                 TextView t = new TextView(this);
                 t.setText((i + 1) + ". " + v[0]);
-                t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-                t.setPadding(dp(8), 0, 0, 0);
+                t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+                t.setTextColor(0xFFF2F2F2);
+                t.setPadding(dp(12), 0, dp(8), 0);
                 name = t;
             } else {
-                CheckBox c = ring(new CheckBox(this));
-                c.setText((i + 1) + ". " + v[0]);
-                c.setChecked(p.getBoolean(v[1], false));
                 final String key = v[1];
-                c.setOnCheckedChangeListener((x, y) -> p.edit().putBoolean(key, y).apply());
-                name = c;
+                name = SettingRow.toggle(this, (i + 1) + ". " + v[0], null, p.getBoolean(key, false),
+                        x -> p.edit().putBoolean(key, x == 1).apply());
+                name.setId(900 + i);
             }
             row.addView(name, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-            row.addView(arrow("▲", i > 0, () -> move(idx, -1)));
-            row.addView(arrow("▼", i < order.size() - 1, () -> move(idx, 1)));
-            valuesBox.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52)));
+            MoveHandle mh = new MoveHandle(i, order.size());
+            mh.setId(950 + i);
+            handles.add(mh);
+            row.addView(mh);
+            row.setMinimumHeight(dp(60));
+            valuesBox.addView(row, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         }
-    }
-
-    private Button arrow(String s, boolean enabled, Runnable r) {
-        Button b = ring(new Button(this));
-        b.setText(s);
-        b.setEnabled(enabled);
-        b.setOnClickListener(v -> r.run());
-        b.setLayoutParams(new LinearLayout.LayoutParams(dp(56), dp(48)));
-        return b;
     }
 
     private void move(int i, int d) {
@@ -559,15 +578,6 @@ public class MainActivity extends Activity {
         java.util.Collections.swap(order, i, i + d);
         p.edit().putString(Prefs.ORDER, android.text.TextUtils.join(",", order)).apply();
         renderValues();
-    }
-
-    private CheckBox check(String s, boolean v) {
-        CheckBox c = ring(new CheckBox(this));
-        c.setText(s);
-        c.setChecked(v);
-        c.setOnCheckedChangeListener((x, y) -> save());
-        root.addView(c);
-        return c;
     }
 
     private void refresh() {
@@ -590,10 +600,10 @@ public class MainActivity extends Activity {
                 .putInt(Prefs.SIZE_LEVEL, sizeLevel)
                 .putInt(Prefs.TRANSP, transp)
                 .putInt(Prefs.SIZE, Math.max(0, Math.min(2, sizeLevel - 3)))   // for older app versions
-                .putBoolean(Prefs.BEEP, beepBox.isChecked())
-                .putBoolean(Prefs.AUTOSTART, autostartBox.isChecked())
-                .putBoolean(Prefs.DEMO, demoBox.isChecked())
-                .putBoolean(Prefs.AUTO_UPDATE, updateAuto.isChecked())
+                .putBoolean(Prefs.BEEP, beepRow.isOn())
+                .putBoolean(Prefs.AUTOSTART, autostartRow.isOn())
+                .putBoolean(Prefs.DEMO, demoRow.isOn())
+                .putBoolean(Prefs.AUTO_UPDATE, updateAutoRow.isOn())
                 .apply();
     }
 
@@ -635,7 +645,7 @@ public class MainActivity extends Activity {
     // ---------- Adapter-Auswahl ----------
 
     private void chooseAdapter() {
-        String t = TRANSPORTS[transportGroup.getCheckedRadioButtonId() - 100];
+        String t = p.getString(Prefs.TRANSPORT, "classic");
         if ("wifi".equals(t)) { chooseWifi(); return; }
         BluetoothAdapter ba = BluetoothAdapter.getDefaultAdapter();
         if (ba == null) { toast(T.t("This device has no Bluetooth", "Dieses Gerät hat kein Bluetooth")); return; }
