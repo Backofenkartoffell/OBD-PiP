@@ -2,6 +2,11 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.7
+
+- **Background transparency** of the overlay (section "2. Display"): 0 % (solid) to 100 % (no background) in steps
+  of 20 %, set with − / +. From 40 % on the numbers get a dark shadow so they stay readable on bright maps.
+
 ## 26.6
 
 - **More sizes**: the size is now set with − / + in 7 levels (tiny, extra small, smaller, small, medium, large,

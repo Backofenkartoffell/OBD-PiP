@@ -40,6 +40,13 @@ The overlay size is set with − / + in 7 levels (from version 26.6), from *Tiny
 
 ![Overlay sizes over CarPlay](docs/carplay-sizes.gif)
 
+### Transparency
+
+The background of the overlay can be made see-through (from version 26.7), from *0 % (solid)* to *100 % (no
+background)*:
+
+![Background transparency over CarPlay](docs/carplay-transparency.gif)
+
 ## Features
 
 - **Coolant temperature**, always on. The frame or gauge arc changes colour: blue below 70 °C, green normal, orange just
@@ -54,6 +61,7 @@ The overlay size is set with − / + in 7 levels (from version 26.6), from *Tiny
 - **Order** of the values freely selectable
 - **Design**: numbers or round gauges
 - **Layout**: classic (coolant large), side by side or stacked
+- **Background transparency** from solid to invisible (− / +, 6 steps)
 - **Size** in 7 levels from tiny to extra large, and **text size**, set separately
 - **Position**: drag freely, or a fixed position (top/middle/bottom × left/centre/right) for radios without touch
 - **Controls**: drag to move, tap to pause (frees the adapter for other OBD apps such as BimmerLink), long press opens
@@ -92,7 +100,7 @@ afterwards.
 | Section | What to set |
 |---|---|
 | 1. OBD adapter | Adapter type (Bluetooth, Bluetooth LE, Wi-Fi) and the adapter itself |
-| 2. Display | Temperature unit (°C/°F), warning limit, size (− / +, 7 levels), text size, design, layout, position, values and their order, warning tone, autostart, demo mode |
+| 2. Display | Temperature unit (°C/°F), warning limit, size (− / +, 7 levels), background transparency, text size, design, layout, position, values and their order, warning tone, autostart, demo mode |
 | 3. Start | Allow *Display over other apps*, start or stop the overlay |
 | 4. Reliable autostart | Accessibility service for radios that block the normal autostart |
 | 5. Update | Installed version, daily check on/off, search and install updates |

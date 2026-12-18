@@ -244,6 +244,8 @@ public class OverlayService extends Service {
         t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setGravity(Gravity.CENTER);
+        // see-through background: a dark shadow keeps the text readable on light maps
+        if (Prefs.transp(prefs) >= 2) t.setShadowLayer(dp(3), 0, dp(1), 0xFF000000);
         return t;
     }
 
@@ -324,6 +326,7 @@ public class OverlayService extends Service {
         List<Reading> all = ordered();
         box.removeAllViews();
         bg.setCornerRadius(dp(14 * s));
+        bg.setColor(Prefs.overlayBackground(prefs));
         // Gauge design: no coloured frame, the coolant gauge shows the warning colour itself
         bg.setStroke(gauges ? 0 : dp(3), mainColor);
 
@@ -423,7 +426,7 @@ public class OverlayService extends Service {
     }
 
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (sp, key) -> {
-        if (Prefs.SIZE.equals(key) || Prefs.SIZE_LEVEL.equals(key) || Prefs.LAYOUT.equals(key) || Prefs.STYLE.equals(key) || Prefs.ORDER.equals(key) || Prefs.TEXT.equals(key) || Prefs.UNIT.equals(key)
+        if (Prefs.SIZE.equals(key) || Prefs.SIZE_LEVEL.equals(key) || Prefs.TRANSP.equals(key) || Prefs.LAYOUT.equals(key) || Prefs.STYLE.equals(key) || Prefs.ORDER.equals(key) || Prefs.TEXT.equals(key) || Prefs.UNIT.equals(key)
                 || Prefs.POS_V.equals(key) || Prefs.POS_H.equals(key)
                 || (key != null && key.startsWith("show"))) {
             fit = 1f;   // size or content changed: try the chosen size again

@@ -47,6 +47,13 @@ Die Größe des Overlays wird mit − / + in 7 Stufen eingestellt (ab Version 26
 
 <sub>Die Animation zeigt die englische Oberfläche (Tiny … Extra large).</sub>
 
+### Transparenz
+
+Der Hintergrund des Overlays lässt sich durchsichtig machen (ab Version 26.7), von *0 % (deckend)* bis *100 % (kein
+Hintergrund)*:
+
+![Transparenz des Hintergrunds über CarPlay](docs/carplay-transparency.gif)
+
 ## Funktionen
 
 - **Kühlmitteltemperatur**, immer an. Rahmen bzw. Bogen färben sich: blau unter 70 °C, grün normal, orange kurz vor der
@@ -61,6 +68,7 @@ Die Größe des Overlays wird mit − / + in 7 Stufen eingestellt (ab Version 26
 - **Reihenfolge** der Werte frei wählbar
 - **Design**: Zahlen oder Rundinstrumente
 - **Anordnung**: klassisch (Kühlmittel groß), nebeneinander oder untereinander
+- **Transparenz des Hintergrunds** von deckend bis unsichtbar (− / +, 6 Stufen)
 - **Größe** in 7 Stufen von winzig bis sehr groß und **Textgröße**, getrennt einstellbar
 - **Position**: frei verschiebbar oder fest (oben/Mitte/unten × links/Mitte/rechts) für Radios ohne Touch
 - **Bedienung**: ziehen zum Verschieben, kurz tippen für Pause (gibt den Adapter frei, z. B. für BimmerLink), lange drücken
@@ -102,7 +110,7 @@ deutschen Oberfläche.
 | Bereich | Was einstellen |
 |---|---|
 | 1. OBD-Adapter | Adapter-Typ (Bluetooth, Bluetooth LE, WLAN) und den Adapter selbst |
-| 2. Anzeige | Temperatureinheit (°C/°F), Warnschwelle, Größe (− / +, 7 Stufen), Textgröße, Design, Anordnung, Position, Werte und Reihenfolge, Warnton, Autostart, Demo-Modus |
+| 2. Anzeige | Temperatureinheit (°C/°F), Warnschwelle, Größe (− / +, 7 Stufen), Transparenz des Hintergrunds, Textgröße, Design, Anordnung, Position, Werte und Reihenfolge, Warnton, Autostart, Demo-Modus |
 | 3. Starten | „Über anderen Apps einblenden“ erlauben, Overlay starten oder beenden |
 | 4. Zuverlässiger Autostart | Bedienungshilfe für Radios, die den normalen Autostart blockieren |
 | 5. Update | Installierte Version, tägliche Prüfung an/aus, Updates suchen und installieren |

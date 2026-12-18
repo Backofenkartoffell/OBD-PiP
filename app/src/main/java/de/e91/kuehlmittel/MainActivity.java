@@ -44,8 +44,8 @@ public class MainActivity extends Activity {
     private LinearLayout root;
     private TextView statusText, adapterText;
     private RadioGroup transportGroup;
-    private int sizeLevel;
-    private TextView sizeText;
+    private int sizeLevel, transp;
+    private TextView sizeText, transpText;
     private int warn = 105;
     private ScrollView sv;
     private boolean skipSave;
@@ -165,6 +165,21 @@ public class MainActivity extends Activity {
         sizeRow.addView(sizeText);
         sizeRow.addView(sizeButton("+", 1));
         root.addView(sizeRow);
+        text(T.t("Background transparency:", "Transparenz des Hintergrunds:"), 14);
+        transp = Prefs.transp(p);
+        LinearLayout transpRow = new LinearLayout(this);
+        transpRow.setOrientation(LinearLayout.HORIZONTAL);
+        transpRow.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        transpRow.addView(transpButton("−", -1));
+        transpText = new TextView(this);
+        transpText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        transpText.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        transpText.setGravity(android.view.Gravity.CENTER);
+        transpText.setMinWidth(dp(150));
+        transpText.setText(transpName(transp));
+        transpRow.addView(transpText);
+        transpRow.addView(transpButton("+", 1));
+        root.addView(transpRow);
         text(T.t("Text size (only the text, independent of the size above):", "Textgröße (nur die Schrift, unabhängig von der Größe oben):"), 14);
         RadioGroup textGroup = new RadioGroup(this);
         textGroup.setOrientation(RadioGroup.HORIZONTAL);
@@ -358,6 +373,25 @@ public class MainActivity extends Activity {
         String[][] n = {{"Tiny", "Winzig"}, {"Extra small", "Sehr klein"}, {"Smaller", "Kleiner"}, {"Small", "Klein"},
                 {"Medium", "Mittel"}, {"Large", "Groß"}, {"Extra large", "Sehr groß"}};
         return T.t(n[level][0], n[level][1]);
+    }
+
+    private static String transpName(int step) {
+        return step == 0 ? T.t("0 % (solid)", "0 % (deckend)")
+                : step == Prefs.TRANSP_STEPS - 1 ? T.t("100 % (no background)", "100 % (kein Hintergrund)")
+                : (step * 20) + " %";
+    }
+
+    private Button transpButton(String label, int step) {
+        Button b = ring(new Button(this));
+        b.setText(label);
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        b.setOnClickListener(v -> {
+            transp = Math.max(0, Math.min(Prefs.TRANSP_STEPS - 1, transp + step));
+            transpText.setText(transpName(transp));
+            save();
+        });
+        b.setLayoutParams(new LinearLayout.LayoutParams(dp(72), dp(56)));
+        return b;
     }
 
     private Button sizeButton(String label, int step) {
@@ -554,6 +588,7 @@ public class MainActivity extends Activity {
     private void save() {
         p.edit().putInt(Prefs.WARN, warn)
                 .putInt(Prefs.SIZE_LEVEL, sizeLevel)
+                .putInt(Prefs.TRANSP, transp)
                 .putInt(Prefs.SIZE, Math.max(0, Math.min(2, sizeLevel - 3)))   // for older app versions
                 .putBoolean(Prefs.BEEP, beepBox.isChecked())
                 .putBoolean(Prefs.AUTOSTART, autostartBox.isChecked())

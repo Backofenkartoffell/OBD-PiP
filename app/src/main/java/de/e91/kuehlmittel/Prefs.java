@@ -36,6 +36,18 @@ final class Prefs {
         return Math.max(0, Math.min(SIZE_SCALE.length - 1, v));
     }
 
+    /** Background transparency of the overlay in 6 steps: 0 %, 20 % (default), 40 %, 60 %, 80 %, 100 % (invisible). */
+    static final String TRANSP = "transp";
+    static final int TRANSP_STEPS = 6;
+
+    static int transp(SharedPreferences p) { return Math.max(0, Math.min(TRANSP_STEPS - 1, p.getInt(TRANSP, 1))); }
+
+    /** Background colour of the overlay for the chosen transparency. */
+    static int overlayBackground(SharedPreferences p) {
+        int alpha = Math.round(255 * (1f - transp(p) * 0.2f));
+        return (alpha << 24) | 0x101010;
+    }
+
     static final float[] TEXT_SCALE = {0.85f, 1.0f, 1.2f, 1.4f};
 
     static float textScale(SharedPreferences p) { return TEXT_SCALE[Math.max(0, Math.min(3, p.getInt(TEXT, 1)))]; }
