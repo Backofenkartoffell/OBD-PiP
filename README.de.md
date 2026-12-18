@@ -9,8 +9,22 @@ oder CarPlay laufen.
 > **Die Grundfunktion ist im Auto getestet:** Overlay mit Kühlmitteltemperatur und Autostart auf einem Android-12-Radio in
 > einem **BMW E91 Diesel** mit **OBDLink CX**.
 > Die neueren Funktionen (Zusatzwerte, Rundinstrumente, Fehlerspeicher, Reihenfolge, Textgröße, Update in der App) sind
-> bisher nur in der Browser-Vorschau geprüft. Rückmeldungen zu anderen Fahrzeugen, Radios und Adaptern sind willkommen,
+> bisher nur in der Browser-Vorschau und auf einem Android-8-Handy geprüft. Rückmeldungen zu anderen Fahrzeugen, Radios und Adaptern sind willkommen,
 > am besten als Issue.
+
+### Über CarPlay
+
+Echte Screenshots von einem Android-Gerät mit CarPlay, darüber OBD PiP (Demo-Werte):
+
+![OBD PiP über CarPlay](docs/carplay-gauges-de.jpg)
+
+| Warnung: Kühlmittel zu heiß | Zahlen-Design, klassische Anordnung |
+|---|---|
+| ![Warnung über CarPlay](docs/carplay-warning-en.jpg) | ![Zahlen über CarPlay](docs/carplay-standard-en.jpg) |
+
+<sub>Die beiden kleinen Bilder zeigen die englische Oberfläche.</sub>
+
+### Browser-Vorschau
 
 | Rundinstrumente, nebeneinander | Zahlen, untereinander |
 |---|---|

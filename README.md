@@ -4,12 +4,24 @@
 
 An Android app that shows live engine data from the OBD port as a small floating window (picture-in-picture) on top of
 every other app. Made for Android car radios: coolant temperature and other values stay visible while navigation, music or
-CarPlay are running. The app interface is in German.
+CarPlay are running. The app interface is in English or German.
 
 > **The basic function is tested in a car:** overlay with coolant temperature and autostart on an Android 12 radio in a
 > **BMW E91 diesel** with an **OBDLink CX**.
 > The newer features (extra values, gauge design, fault memory, order, text size, in-app update) have only been checked in
-> the browser preview so far. Feedback from other cars, radios and adapters is welcome, preferably as an issue.
+> the browser preview and on an Android 8 phone so far. Feedback from other cars, radios and adapters is welcome, preferably as an issue.
+
+### Over CarPlay
+
+Real screenshots from an Android device showing CarPlay, with OBD PiP on top (demo values):
+
+![OBD PiP over CarPlay](docs/carplay-gauges-en.jpg)
+
+| Warning: coolant too hot | Numbers design, classic layout |
+|---|---|
+| ![Warning over CarPlay](docs/carplay-warning-en.jpg) | ![Numbers over CarPlay](docs/carplay-standard-en.jpg) |
+
+### Browser preview
 
 | Gauges, side by side | Numbers, stacked |
 |---|---|
