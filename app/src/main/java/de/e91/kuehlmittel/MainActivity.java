@@ -157,8 +157,9 @@ public class MainActivity extends Activity {
         valuesBox.setOrientation(LinearLayout.VERTICAL);
         cur.addView(valuesBox);
         renderValues();
-        note(T.t("Fault memory: shows the number of emission-related faults stored in the engine control unit (OBD). \"MIL\" = check engine light on. Faults of other control units (airbag, ABS …) and all details still need a full diagnostic app.", "Fehlerspeicher: zeigt die Anzahl der abgasrelevanten Fehler im Motorsteuergerät (OBD). „MKL“ = Motorkontrollleuchte an. Fehler anderer Steuergeräte (Airbag, ABS …) und alle Details liest du weiter mit BimmerLink."));
-        note(T.t("If your engine does not provide a value, the overlay shows \"n/a\".", "Liefert dein Motor einen Wert nicht, zeigt das Overlay dafür „n. v.“."));
+        note(T.t("Fault memory: shows the number of emission-related faults stored in the engine control unit (OBD). \"MIL\" = check engine light on. Faults of other control units (airbag, ABS …) and all details still need a full diagnostic app.", "Fehlerspeicher: zeigt die Anzahl der abgasrelevanten Fehler im Motorsteuergerät (OBD). „MKL“ = Motorkontrollleuchte an. Fehler anderer Steuergeräte (Airbag, ABS …) und alle Details zeigt weiterhin eine Diagnose-App."));
+        note(T.t("All values are standard OBD2. Which ones a car supplies differs: after the first connection, values your car does not supply are marked here, and the overlay shows \"n/a\" for them.",
+                "Alle Werte sind Standard-OBD2. Welche ein Auto liefert, ist verschieden: Nach der ersten Verbindung sind hier die Werte markiert, die dein Auto nicht liefert; das Overlay zeigt dafür „n. v.“."));
 
         // ---- 5. Warning ----
         card("5", T.t("Warning", "Warnung"));
@@ -216,7 +217,7 @@ public class MainActivity extends Activity {
         // ---- Help ----
         card("?", T.t("How to use", "Bedienung"));
         note(T.t("• Move the overlay: press and drag (or choose a fixed position)\n", "• Overlay verschieben: gedrückt halten und ziehen (oder feste Position wählen)\n")
-                + T.t("• Tap: pause – frees the adapter, e.g. for BimmerLink. Tap again: resume\n", "• Kurz antippen: Pause – der Adapter wird freigegeben, z. B. für BimmerLink. Nochmal antippen: weiter\n")
+                + T.t("• Tap: pause – frees the adapter, e.g. for another OBD app. Tap again: resume\n", "• Kurz antippen: Pause – der Adapter wird freigegeben, z. B. für eine andere OBD-App. Nochmal antippen: weiter\n")
                 + T.t("• Long press: open these settings\n", "• Lange drücken: diese Einstellungen öffnen\n")
                 + T.t("• Colours: blue < " + T.temp(70) + ", green normal, orange close to the warning limit, red from the warning limit", "• Farben: blau < " + T.temp(70) + ", grün normal, orange kurz vor der Warnschwelle, rot ab Warnschwelle"));
 
@@ -479,6 +480,12 @@ public class MainActivity extends Activity {
             case "boost": return new String[]{T.t("Boost (bar)", "Ladedruck (bar)"), Prefs.SHOW_BOOST};
             case "iat": return new String[]{T.t("Intake air temperature", "Ansauglufttemperatur"), Prefs.SHOW_IAT};
             case "rpm": return new String[]{T.t("RPM", "Drehzahl (U/min)"), Prefs.SHOW_RPM};
+            case "oil": return new String[]{T.t("Engine oil temperature", "Motoröltemperatur"), Prefs.SHOW_OIL};
+            case "speed": return new String[]{T.t("Speed (km/h)", "Geschwindigkeit (km/h)"), Prefs.SHOW_SPEED};
+            case "load": return new String[]{T.t("Engine load (%)", "Motorlast (%)"), Prefs.SHOW_LOAD};
+            case "fuel": return new String[]{T.t("Fuel level (%)", "Tankfüllstand (%)"), Prefs.SHOW_FUEL};
+            case "amb": return new String[]{T.t("Outside temperature", "Außentemperatur"), Prefs.SHOW_AMB};
+            case "thr": return new String[]{T.t("Throttle position (%)", "Drosselklappe (%)"), Prefs.SHOW_THR};
             default: return new String[]{T.t("Engine fault memory (count)", "Fehlerspeicher Motor (Anzahl)"), Prefs.SHOW_DTC};
         }
     }
@@ -544,8 +551,12 @@ public class MainActivity extends Activity {
         valuesBox.removeAllViews();
         handles.clear();
         List<String> order = Prefs.order(p);
+        String sup = p.getString(Prefs.SUPPORTED, "");
+        List<String> supported = sup.isEmpty() ? null : java.util.Arrays.asList(sup.split(","));
         for (int i = 0; i < order.size(); i++) {
             String[] v = value(order.get(i));
+            String missing = supported != null && !supported.contains(order.get(i))
+                    ? T.t("Your car does not supply this value", "Liefert dein Auto nicht") : null;
             LinearLayout row = new LinearLayout(this);
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(android.view.Gravity.CENTER_VERTICAL);
@@ -559,7 +570,7 @@ public class MainActivity extends Activity {
                 name = t;
             } else {
                 final String key = v[1];
-                name = SettingRow.toggle(this, (i + 1) + ". " + v[0], null, p.getBoolean(key, false),
+                name = SettingRow.toggle(this, (i + 1) + ". " + v[0], missing, p.getBoolean(key, false),
                         x -> p.edit().putBoolean(key, x == 1).apply());
                 name.setId(900 + i);
             }

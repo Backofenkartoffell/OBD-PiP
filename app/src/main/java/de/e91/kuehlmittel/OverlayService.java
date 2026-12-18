@@ -460,7 +460,7 @@ public class OverlayService extends Service {
         paused = !paused;
         if (paused) {
             Transport t = current;
-            if (t != null) t.close();   // Adapter sofort freigeben (z. B. für BimmerLink)
+            if (t != null) t.close();   // free the adapter at once, e.g. for another OBD app
             show("II", GREY);
             showExtra(new ArrayList<>());
             status = T.t("Paused – adapter is free", "Pausiert – Adapter ist frei");
@@ -511,10 +511,15 @@ public class OverlayService extends Service {
     /** Ein zusätzlicher Wert: Name, PID (0 = Spannung über ATRV) und Anzeige. */
     private static final class Item {
         final String id, key, label; final int pid, bytes; final double min, max, red;
+        /** Read at most every this many ms (values that change slowly need not slow the others down). */
+        final long every;
         String text = "…"; double num = Double.NaN; long lastRead;
         Item(String id, String key, String label, int pid, int bytes, double min, double max, double red) {
+            this(id, key, label, pid, bytes, min, max, red, 0);
+        }
+        Item(String id, String key, String label, int pid, int bytes, double min, double max, double red, long every) {
             this.id = id; this.key = key; this.label = label; this.pid = pid; this.bytes = bytes;
-            this.min = min; this.max = max; this.red = red;
+            this.min = min; this.max = max; this.red = red; this.every = every;
         }
         void set(String t, double n) { text = t; num = n; }
     }
@@ -524,7 +529,13 @@ public class OverlayService extends Service {
             new Item("boost", Prefs.SHOW_BOOST, T.t("Boost", "Ladedruck"), 0x0B, 1, 0, 2, Double.NaN),
             new Item("iat", Prefs.SHOW_IAT, T.t("Intake air", "Ansaugluft"), 0x0F, 1, -20, 80, 60),
             new Item("rpm", Prefs.SHOW_RPM, T.t("RPM", "Drehzahl"), 0x0C, 2, 0, 5000, 4200),
-            new Item("dtc", Prefs.SHOW_DTC, T.t("Faults", "Fehler"), 0x01, 1, 0, 10, 1),
+            new Item("dtc", Prefs.SHOW_DTC, T.t("Faults", "Fehler"), 0x01, 1, 0, 10, 1, 30000),
+            new Item("oil", Prefs.SHOW_OIL, T.t("Oil", "Öl"), 0x5C, 1, 40, 150, 130),
+            new Item("speed", Prefs.SHOW_SPEED, T.t("Speed", "Tempo"), 0x0D, 1, 0, 200, Double.NaN),
+            new Item("load", Prefs.SHOW_LOAD, T.t("Load", "Last"), 0x04, 1, 0, 100, Double.NaN),
+            new Item("fuel", Prefs.SHOW_FUEL, T.t("Fuel", "Tank"), 0x2F, 1, 0, 100, Double.NaN, 10000),
+            new Item("amb", Prefs.SHOW_AMB, T.t("Outside", "Außen"), 0x46, 1, -20, 50, Double.NaN, 10000),
+            new Item("thr", Prefs.SHOW_THR, T.t("Throttle", "Drossel"), 0x11, 1, 0, 100, Double.NaN),
     };
     private int baro = 101;   // kPa, wird ersetzt falls das Steuergerät PID 33 liefert
 
@@ -549,6 +560,9 @@ public class OverlayService extends Service {
             case 0x0F: it.set(T.temp(d[0] - 40), d[0] - 40); break;
             case 0x0C: { int rpm = (d[0] * 256 + d[1]) / 4; it.set(rpm + T.t(" rpm", " U/min"), rpm); break; }
             case 0x01: { int n = d[0] & 0x7F; boolean mil = (d[0] & 0x80) != 0; it.set(n + (mil ? T.t(" MIL", " MKL") : ""), n); break; }
+            case 0x5C: case 0x46: it.set(T.temp(d[0] - 40), d[0] - 40); break;
+            case 0x0D: it.set(d[0] + " km/h", d[0]); break;
+            case 0x04: case 0x2F: case 0x11: { int pc = Math.round(d[0] * 100f / 255f); it.set(pc + " %", pc); break; }
         }
     }
 
@@ -561,6 +575,12 @@ public class OverlayService extends Service {
                 case 0x0F: { int i = 15 + temp / 6; it.set(T.temp(i), i); break; }
                 case 0x0C: { int r = 800 + (int) (load * 1800); it.set(r + T.t(" rpm", " U/min"), r); break; }
                 case 0x01: it.set("0", 0); break;
+                case 0x5C: { int o = Math.min(95, 10 + temp * 8 / 10); it.set(T.temp(o), o); break; }
+                case 0x0D: { int v = (int) (load * 120); it.set(v + " km/h", v); break; }
+                case 0x04: { int v = (int) (15 + load * 70); it.set(v + " %", v); break; }
+                case 0x2F: it.set("62 %", 62); break;
+                case 0x46: it.set(T.temp(12), 12); break;
+                case 0x11: { int v = (int) (10 + load * 60); it.set(v + " %", v); break; }
             }
         }
     }
@@ -601,11 +621,18 @@ public class OverlayService extends Service {
                 status = T.t("Adapter connected (", "Adapter verbunden (") + id.replaceAll("\\s+", " ").trim() + T.t("), looking for the car …", "), suche Fahrzeug …");
 
                 // Protokollsuche (K-Line/CAN) und welche Werte das Steuergerät liefert
-                boolean[] sup = new boolean[0x41];
+                boolean[] sup = new boolean[0x61];
                 readSupport(t.command("0100", 20000), 0x00, sup);
                 if (sup[0x20]) {
                     try { readSupport(t.command("0120", 4000), 0x20, sup); } catch (Exception ignored) { }
                 }
+                if (sup[0x40]) {
+                    try { readSupport(t.command("0140", 4000), 0x40, sup); } catch (Exception ignored) { }
+                }
+                // Remember what this car supplies, so the settings can mark the other values
+                StringBuilder has = new StringBuilder("cool");
+                for (Item it : items) if (it.pid == 0 || sup[it.pid]) has.append(',').append(it.id);
+                prefs.edit().putString(Prefs.SUPPORTED, has.toString()).apply();
                 if (sup[0x33]) {
                     try { int[] b = parsePid(t.command("0133", 4000), 0x33, 1); if (b != null && b[0] > 60) baro = b[0]; } catch (Exception ignored) { }
                 }
@@ -634,7 +661,7 @@ public class OverlayService extends Service {
                         if (!prefs.getBoolean(it.key, false) || paused) continue;
                         any = true;
                         long now2 = SystemClock.elapsedRealtime();
-                        if (it.pid == 0x01 && it.lastRead != 0 && now2 - it.lastRead < 30000) continue;   // Fehlerspeicher nur alle 30 s
+                        if (it.every > 0 && it.lastRead != 0 && now2 - it.lastRead < it.every) continue;   // slow values less often
                         it.lastRead = now2;
                         readItem(t, it, sup);
                     }

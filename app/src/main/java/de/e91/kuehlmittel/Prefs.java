@@ -26,6 +26,11 @@ final class Prefs {
     static final String USER_STOPPED = "userStopped";
     // Zusätzliche Werte (an/aus)
     static final String SHOW_VOLT = "showVolt", SHOW_BOOST = "showBoost", SHOW_IAT = "showIat", SHOW_RPM = "showRpm", SHOW_DTC = "showDtc";
+    // Since 26.9: more standard OBD2 values (off by default)
+    static final String SHOW_OIL = "showOil", SHOW_SPEED = "showSpeed", SHOW_LOAD = "showLoad", SHOW_FUEL = "showFuel",
+            SHOW_AMB = "showAmb", SHOW_THR = "showThr";
+    /** Values the car supplied at the last connection (comma-separated ids); empty = never connected. */
+    static final String SUPPORTED = "supported";
 
     /** Overlay size in 7 levels (0 tiny … 6 extra large). Replaces the old 3-level SIZE (0 small, 1 medium, 2 large). */
     static final String SIZE_LEVEL = "sizeLevel";
@@ -52,7 +57,7 @@ final class Prefs {
 
     static float textScale(SharedPreferences p) { return TEXT_SCALE[Math.max(0, Math.min(3, p.getInt(TEXT, 1)))]; }
 
-    static final String[] ORDER_KEYS = {"cool", "volt", "boost", "iat", "rpm", "dtc"};
+    static final String[] ORDER_KEYS = {"cool", "volt", "boost", "iat", "rpm", "dtc", "oil", "speed", "load", "fuel", "amb", "thr"};
 
     /** Reihenfolge der Werte; fehlende oder unbekannte Einträge werden ergänzt bzw. entfernt. */
     static java.util.List<String> order(SharedPreferences p) {

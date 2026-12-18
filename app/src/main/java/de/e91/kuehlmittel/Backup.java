@@ -21,7 +21,7 @@ final class Backup {
 
     /** State that belongs to this device and moment, not to the user's choices. */
     private static boolean skip(String key) {
-        return Prefs.LAST_CHECK.equals(key) || Prefs.USER_STOPPED.equals(key);
+        return Prefs.LAST_CHECK.equals(key) || Prefs.USER_STOPPED.equals(key) || Prefs.SUPPORTED.equals(key);
     }
 
     static String export(Context c) throws JSONException {
