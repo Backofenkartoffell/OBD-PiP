@@ -8,8 +8,8 @@ CarPlay are running. The app interface is in English or German.
 
 > **The basic function is tested in a car:** overlay with coolant temperature and autostart on an Android 12 radio in a
 > **BMW E91 diesel** with an **OBDLink CX**.
-> The newer features (extra values, gauge design, fault memory, order, text size, in-app update) have only been checked in
-> the browser preview and on an Android 8 phone so far. Feedback from other cars, radios and adapters is welcome, preferably as an issue.
+> The newer features (extra values, gauge design, fault memory, order, text size, in-app update) have so far been checked on
+> an Android 8 phone (with CarPlay, see below). Feedback from other cars, radios and adapters is welcome, preferably as an issue.
 
 ### Over CarPlay
 
@@ -34,15 +34,11 @@ settings under *2. Display → Position*. The overlay then snaps to that place a
 
 ![Position setting](docs/settings-position.png)
 
-### Browser preview
+### Sizes
 
-| Gauges, side by side | Numbers, stacked |
-|---|---|
-| ![Gauges in a row](docs/gauges-row.png) | ![Numbers stacked](docs/standard-column.png) |
-| **Warning: too hot, faults stored** | **Classic: coolant large** |
-| ![Warning](docs/warning.png) | ![Classic](docs/standard-classic.png) |
+The overlay size is set with − / + in 7 levels (from version 26.6), from *Tiny* to *Extra large*:
 
-<sub>Screenshots use simulated values. Open [`docs/vorschau.html`](docs/vorschau.html) in a browser (download it first) to try the overlay without a car.</sub>
+![Overlay sizes over CarPlay](docs/carplay-sizes.gif)
 
 ## Features
 
@@ -153,7 +149,6 @@ screen content.
 | `Backup.java` | settings backup (JSON) |
 | `T.java` | English/German texts |
 | `VERSION` | version number (e.g. 26.1), used by the build |
-| `docs/vorschau.html` | browser preview with simulated values |
 
 ## Build
 

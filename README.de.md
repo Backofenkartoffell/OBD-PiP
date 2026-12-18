@@ -9,7 +9,7 @@ oder CarPlay laufen.
 > **Die Grundfunktion ist im Auto getestet:** Overlay mit Kühlmitteltemperatur und Autostart auf einem Android-12-Radio in
 > einem **BMW E91 Diesel** mit **OBDLink CX**.
 > Die neueren Funktionen (Zusatzwerte, Rundinstrumente, Fehlerspeicher, Reihenfolge, Textgröße, Update in der App) sind
-> bisher nur in der Browser-Vorschau und auf einem Android-8-Handy geprüft. Rückmeldungen zu anderen Fahrzeugen, Radios und Adaptern sind willkommen,
+> bisher auf einem Android-8-Handy geprüft (mit CarPlay, siehe unten). Rückmeldungen zu anderen Fahrzeugen, Radios und Adaptern sind willkommen,
 > am besten als Issue.
 
 ### Über CarPlay
@@ -39,15 +39,13 @@ Position* eine feste Position wählen. Das Overlay springt dorthin und lässt si
 
 <sub>Die Animationen und das Bild der Einstellung zeigen die englische Oberfläche.</sub>
 
-### Browser-Vorschau
+### Größen
 
-| Rundinstrumente, nebeneinander | Zahlen, untereinander |
-|---|---|
-| ![Rundinstrumente nebeneinander](docs/gauges-row.png) | ![Zahlen untereinander](docs/standard-column.png) |
-| **Warnung: zu heiß, Fehler gespeichert** | **Klassisch: Kühlmittel groß** |
-| ![Warnung](docs/warning.png) | ![Klassisch](docs/standard-classic.png) |
+Die Größe des Overlays wird mit − / + in 7 Stufen eingestellt (ab Version 26.6), von *Winzig* bis *Sehr groß*:
 
-<sub>Die Bilder zeigen simulierte Werte. Mit [`docs/vorschau.html`](docs/vorschau.html) (herunterladen und im Browser öffnen) kannst du das Overlay auch ohne Auto ausprobieren.</sub>
+![Overlay-Größen über CarPlay](docs/carplay-sizes.gif)
+
+<sub>Die Animation zeigt die englische Oberfläche (Tiny … Extra large).</sub>
 
 ## Funktionen
 
@@ -159,7 +157,6 @@ Bildschirminhalte.
 | `Backup.java` | Sicherung der Einstellungen (JSON) |
 | `T.java` | englische/deutsche Texte |
 | `VERSION` | Versionsnummer (z. B. 26.1), wird beim Bauen verwendet |
-| `docs/vorschau.html` | Browser-Vorschau mit simulierten Werten |
 
 ## Selbst bauen
 
