@@ -41,7 +41,7 @@ class BleTransport extends Transport {
             if (newState == BluetoothProfile.STATE_CONNECTED) {
                 g.discoverServices();
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                if (ready.getCount() > 0) { error = "BLE connection failed (status " + status + ")"; ready.countDown(); }
+                if (ready.getCount() > 0) { error = T.t("BLE connection failed (status ", "BLE-Verbindung fehlgeschlagen (Status ") + status + ")"; ready.countDown(); }
                 markClosed();
             }
         }
@@ -49,7 +49,7 @@ class BleTransport extends Transport {
         @Override
         public void onServicesDiscovered(BluetoothGatt g, int status) {
             BluetoothGattCharacteristic[] pair = pick(g.getServices());
-            if (pair == null) { error = "No OBD data service found on the adapter"; ready.countDown(); return; }
+            if (pair == null) { error = T.t("No OBD data service found on the adapter", "Kein OBD-Datendienst auf dem Adapter gefunden"); ready.countDown(); return; }
             BluetoothGattCharacteristic notify = pair[0];
             writeChar = pair[1];
             g.setCharacteristicNotification(notify, true);
@@ -99,18 +99,18 @@ class BleTransport extends Transport {
     @Override
     void connect() throws Exception {
         BluetoothAdapter ba = BluetoothAdapter.getDefaultAdapter();
-        if (ba == null) throw new IOException("No Bluetooth available");
-        if (!ba.isEnabled()) throw new IOException("Bluetooth is turned off");
+        if (ba == null) throw new IOException(T.t("No Bluetooth available", "Kein Bluetooth vorhanden"));
+        if (!ba.isEnabled()) throw new IOException(T.t("Bluetooth is turned off", "Bluetooth ist ausgeschaltet"));
         BluetoothDevice d = ba.getRemoteDevice(address);
         gatt = d.connectGatt(ctx, false, cb, BluetoothDevice.TRANSPORT_LE);
-        if (!ready.await(15, TimeUnit.SECONDS)) throw new IOException("BLE: connection timed out");
+        if (!ready.await(15, TimeUnit.SECONDS)) throw new IOException(T.t("BLE: connection timed out", "BLE: Zeitüberschreitung beim Verbinden"));
         if (error != null) throw new IOException(error);
         Thread.sleep(300);
     }
 
     @Override
     protected void write(byte[] data) throws IOException {
-        if (closed || gatt == null || writeChar == null) throw new IOException("Connection lost");
+        if (closed || gatt == null || writeChar == null) throw new IOException(T.t("Connection lost", "Verbindung getrennt"));
         boolean noResp = (writeChar.getProperties() & BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE) != 0;
         writeChar.setWriteType(noResp ? BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE : BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
         for (int off = 0; off < data.length; off += 20) {
@@ -121,7 +121,7 @@ class BleTransport extends Transport {
                 ok = gatt.writeCharacteristic(writeChar);
                 if (!ok) try { Thread.sleep(30); } catch (InterruptedException e) { throw new IOException(e); }
             }
-            if (!ok) throw new IOException("BLE: sending failed");
+            if (!ok) throw new IOException(T.t("BLE: sending failed", "BLE: Senden fehlgeschlagen"));
         }
     }
 

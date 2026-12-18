@@ -28,7 +28,7 @@ abstract class StreamTransport extends Transport {
 
     @Override
     protected void write(byte[] data) throws IOException {
-        if (closed || out == null) throw new IOException("Connection lost");
+        if (closed || out == null) throw new IOException(T.t("Connection lost", "Verbindung getrennt"));
         out.write(data);
         out.flush();
     }

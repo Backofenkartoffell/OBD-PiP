@@ -16,8 +16,8 @@
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 
-    <application android:label="OBD PiP" android:icon="@drawable/ic_launcher"
-        android:theme="@android:style/Theme.Material.Light.DarkActionBar">
+    <application android:name=".App" android:label="OBD PiP" android:icon="@drawable/ic_launcher"
+        android:theme="@android:style/Theme.Material">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -78,18 +78,18 @@ final class Updater {
     static Release latest() throws Exception {
         HttpURLConnection h = open(API);
         int code = h.getResponseCode();
-        if (code == 404) throw new IOException("No release published yet");
-        if (code == 403) throw new IOException("GitHub rate limit reached, please try again later");
-        if (code != 200) throw new IOException("GitHub answered with error " + code);
+        if (code == 404) throw new IOException(T.t("No release published yet", "Noch kein Release veröffentlicht"));
+        if (code == 403) throw new IOException(T.t("GitHub rate limit reached, please try again later", "GitHub hat die Anfrage begrenzt, bitte später nochmal"));
+        if (code != 200) throw new IOException(T.t("GitHub answered with error ", "GitHub antwortet mit Fehler ") + code);
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
         try (InputStream in = h.getInputStream()) {
             byte[] b = new byte[8192]; int n;
-            while ((n = in.read(b)) > 0) { bo.write(b, 0, n); if (bo.size() > 2_000_000) throw new IOException("Response too large"); }
+            while ((n = in.read(b)) > 0) { bo.write(b, 0, n); if (bo.size() > 2_000_000) throw new IOException(T.t("Response too large", "Antwort zu groß")); }
         }
         JSONObject j = new JSONObject(bo.toString(StandardCharsets.UTF_8.name()));
         String tag = j.optString("tag_name", "");
-        if (parse(tag) == null) throw new IOException("Release name \"" + tag + "\" is not in the format v26.1");
-        if (j.optBoolean("draft") || j.optBoolean("prerelease")) throw new IOException("Not a published release");
+        if (parse(tag) == null) throw new IOException(T.t("Release name \"" + tag + "\" is not in the format v26.1", "Release-Name „" + tag + "“ hat nicht das Format v26.1"));
+        if (j.optBoolean("draft") || j.optBoolean("prerelease")) throw new IOException(T.t("Not a published release", "Kein veröffentlichtes Release"));
         String url = null; long size = 0;
         JSONArray as = j.optJSONArray("assets");
         for (int i = 0; as != null && i < as.length(); i++) {
@@ -97,8 +97,18 @@ final class Updater {
             if (a.optString("name").toLowerCase().endsWith(".apk")) { url = a.optString("browser_download_url"); size = a.optLong("size"); break; }
         }
         if (url == null || !url.startsWith("https://github.com/" + REPO + "/releases/download/"))
-            throw new IOException("Release " + tag + " has no APK file");
-        return new Release(tag.replaceFirst("^[vV]", ""), j.optString("body", "").trim(), url, size);
+            throw new IOException("Release " + tag + T.t(" has no APK file", " hat keine APK-Datei"));
+        return new Release(tag.replaceFirst("^[vV]", ""), plain(j.optString("body", "")), url, size);
+    }
+
+    /** Release notes as plain text: no Markdown marks, list dashes become bullets. */
+    static String plain(String md) {
+        StringBuilder sb = new StringBuilder();
+        for (String line : md.replace("\r", "").split("\n")) {
+            String l = line.replaceAll("\\*\\*|__|`", "").replaceFirst("^(\\s*)[-*] ", "$1• ").replaceFirst("^#+\\s*", "");
+            sb.append(l).append('\n');
+        }
+        return sb.toString().trim();
     }
 
     /** Lädt die APK und übergibt sie dem Android-Installer. Läuft im Hintergrund-Thread. */
@@ -111,20 +121,20 @@ final class Updater {
         try (PackageInstaller.Session s = pi.openSession(id)) {
             HttpURLConnection h = open(r.apkUrl);
             h.setRequestProperty("Accept", "application/octet-stream");
-            if (h.getResponseCode() != 200) throw new IOException("Download failed (" + h.getResponseCode() + ")");
+            if (h.getResponseCode() != 200) throw new IOException(T.t("Download failed (", "Download fehlgeschlagen (") + h.getResponseCode() + ")");
             long total = r.size > 0 ? r.size : h.getContentLengthLong();
-            if (total > MAX_SIZE) throw new IOException("APK is unusually large");
+            if (total > MAX_SIZE) throw new IOException(T.t("APK is unusually large", "APK ist ungewöhnlich groß"));
             try (InputStream in = h.getInputStream(); OutputStream out = s.openWrite("app.apk", 0, total > 0 ? total : -1)) {
                 byte[] b = new byte[16384]; int n; long done = 0;
                 while ((n = in.read(b)) > 0) {
                     done += n;
-                    if (done > MAX_SIZE) throw new IOException("APK is unusually large");
+                    if (done > MAX_SIZE) throw new IOException(T.t("APK is unusually large", "APK ist ungewöhnlich groß"));
                     out.write(b, 0, n);
-                    if (total > 0) installStatus = "Downloading … " + (done * 100 / total) + " %";
+                    if (total > 0) installStatus = T.t("Downloading … ", "Lade herunter … ") + (done * 100 / total) + " %";
                 }
                 s.fsync(out);
             }
-            installStatus = "Installing " + r.version + " …";
+            installStatus = T.t("Installing ", "Installiere ") + r.version + " …";
             int fl = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
             PendingIntent done = PendingIntent.getBroadcast(c, id, new Intent(c, InstallReceiver.class), fl);
             s.commit(done.getIntentSender());

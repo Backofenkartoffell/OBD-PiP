@@ -36,7 +36,7 @@ public class OverlayService extends Service {
     static final String ACTION_PAUSE = "de.e91.kuehlmittel.PAUSE";
     static final String CHANNEL = "overlay";
 
-    static volatile String status = "Stopped";
+    static volatile String status = T.t("Stopped", "Gestoppt");
     static volatile boolean running;
 
     private static final int GREY = 0xFF888888, BLUE = 0xFF3D8BFF, GREEN = 0xFF2ECC71,
@@ -91,7 +91,7 @@ public class OverlayService extends Service {
         if (box != null) try { wm.removeView(box); } catch (Exception ignored) { }
         if (tone != null) tone.release();
         running = false;
-        status = "Stopped";
+        status = T.t("Stopped", "Gestoppt");
         super.onDestroy();
     }
 
@@ -112,19 +112,19 @@ public class OverlayService extends Service {
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, OverlayService.class).setAction(ACTION_STOP), fl);
         PendingIntent pause = PendingIntent.getService(this, 2, new Intent(this, OverlayService.class).setAction(ACTION_PAUSE), fl);
         Notification n = b.setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
-                .setContentTitle("OBD PiP is running")
-                .setContentText("Tap for settings")
+                .setContentTitle(T.t("OBD PiP is running", "OBD PiP läuft"))
+                .setContentText(T.t("Tap for settings", "Antippen für Einstellungen"))
                 .setContentIntent(open)
                 .setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, "Pause / Resume", pause).build())
-                .addAction(new Notification.Action.Builder(null, "Stop", stop).build())
+                .addAction(new Notification.Action.Builder(null, T.t("Pause / Resume", "Pause / Weiter"), pause).build())
+                .addAction(new Notification.Action.Builder(null, T.t("Stop", "Beenden"), stop).build())
                 .build();
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE);
             else startForeground(1, n);
             return true;
         } catch (Exception e) {
-            status = "Start failed: " + e.getMessage();
+            status = T.t("Start failed: ", "Start fehlgeschlagen: ") + e.getMessage();
             return false;
         }
     }
@@ -157,8 +157,8 @@ public class OverlayService extends Service {
         PendingIntent open = PendingIntent.getActivity(this, 3, new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         nm.notify(2, b.setSmallIcon(android.R.drawable.stat_sys_download_done)
-                .setContentTitle("OBD PiP " + version + " is available")
-                .setContentText("Tap to install the update")
+                .setContentTitle("OBD PiP " + version + T.t(" is available", " ist verfügbar"))
+                .setContentText(T.t("Tap to install the update", "Antippen, um das Update zu installieren"))
                 .setContentIntent(open).setAutoCancel(true).build());
     }
 
@@ -166,7 +166,10 @@ public class OverlayService extends Service {
 
     private int dp(float v) { return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics()); }
 
-    private float scale() { return new float[]{0.8f, 1.0f, 1.4f}[Math.max(0, Math.min(2, prefs.getInt(Prefs.SIZE, 1)))]; }
+    /** Shrink factor so the overlay always fits on the screen (1 = chosen size). */
+    private float fit = 1f;
+
+    private float scale() { return fit * new float[]{0.8f, 1.0f, 1.4f}[Math.max(0, Math.min(2, prefs.getInt(Prefs.SIZE, 1)))]; }
 
     private void createOverlay() {
         wm = (WindowManager) getSystemService(WINDOW_SERVICE);
@@ -199,6 +202,7 @@ public class OverlayService extends Service {
                         return true;
                     case MotionEvent.ACTION_UP:
                         if (dragging) {
+                            measureAndPlace();
                             prefs.edit().putInt(Prefs.X, lp.x).putInt(Prefs.Y, lp.y).apply();
                         } else if (SystemClock.uptimeMillis() - downAt > 700) {
                             startActivity(new Intent(OverlayService.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -211,6 +215,7 @@ public class OverlayService extends Service {
             }
         });
         wm.addView(box, lp);
+        ui.post(this::renderOverlay);
     }
 
     /** Ein angezeigter Wert, mit Zahl und Skala für die Rundinstrumente. */
@@ -240,7 +245,7 @@ public class OverlayService extends Service {
     /** Alle Werte in der vom Nutzer gewählten Reihenfolge (Kühlmittel inklusive). */
     private List<Reading> ordered() {
         int warn = prefs.getInt(Prefs.WARN, 105);
-        Reading cool = new Reading("cool", "Coolant", mainText, mainNum, 40, 130, warn, mainColor);
+        Reading cool = new Reading("cool", T.t("Coolant", "Kühlmittel"), mainText, mainNum, 40, 130, warn, mainColor);
         List<Reading> out = new ArrayList<>();
         List<Reading> ex = extras;
         for (String k : Prefs.order(prefs)) {
@@ -253,12 +258,12 @@ public class OverlayService extends Service {
     private GaugeView gauge(Reading r, float sizeDp) {
         GaugeView g = new GaugeView(this);
         int textColor = r.id.equals("cool") && mainColor == GREY ? 0xFFCCCCCC : Color.WHITE;
-        String text = r.id.equals("rpm") ? r.text.replace(" rpm", "") : r.text;   // gauge shows the number only
+        String text = r.id.equals("rpm") ? r.text.replace(T.t(" rpm", " U/min"), "") : r.text;   // gauge shows the number only
         g.set(r.label, text, r.num, r.min, r.max, r.red, r.color, textColor);
         g.setTextScale(Prefs.textScale(prefs));
         if (r.id.equals("dtc")) {
             // Fehlerspeicher nur als Warndreieck: grau = keine Fehler, orange = Fehler gespeichert, rot = Motorkontrollleuchte an
-            int c = Double.isNaN(r.num) || r.num == 0 ? 0x55FFFFFF : r.text.contains("MIL") ? RED : ORANGE;
+            int c = Double.isNaN(r.num) || r.num == 0 ? 0x55FFFFFF : r.text.contains(T.t("MIL", "MKL")) ? RED : ORANGE;
             g.setSymbol(c);
         }
         int px = dp(sizeDp);
@@ -266,9 +271,37 @@ public class OverlayService extends Service {
         return g;
     }
 
-    /** Zeichnet das Overlay: Design (Standard/Rundinstrumente) × Anordnung (klassisch/nebeneinander/untereinander). */
+    /** Draws the overlay, shrinks it if it is larger than the screen and keeps it fully visible. */
     private void renderOverlay() {
         if (box == null) return;
+        buildOverlay();
+        int[] size = measure();
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        if ((size[0] > dm.widthPixels || size[1] > dm.heightPixels) && fit > 0.3f) {
+            fit *= Math.min((float) dm.widthPixels / size[0], (float) dm.heightPixels / size[1]) * 0.97f;
+            buildOverlay();
+        }
+        measureAndPlace();
+    }
+
+    private int[] measure() {
+        int u = android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED);
+        box.measure(u, u);
+        return new int[]{box.getMeasuredWidth(), box.getMeasuredHeight()};
+    }
+
+    /** Moves the overlay back inside the screen if part of it would be cut off. */
+    private void measureAndPlace() {
+        if (box == null || lp == null || wm == null || !box.isAttachedToWindow()) return;
+        int[] size = measure();
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        int x = Math.max(0, Math.min(lp.x, dm.widthPixels - size[0]));
+        int y = Math.max(0, Math.min(lp.y, dm.heightPixels - size[1]));
+        if (x != lp.x || y != lp.y) { lp.x = x; lp.y = y; wm.updateViewLayout(box, lp); }
+    }
+
+    /** Zeichnet das Overlay: Design (Standard/Rundinstrumente) × Anordnung (klassisch/nebeneinander/untereinander). */
+    private void buildOverlay() {
         float s = scale();
         int layout = prefs.getInt(Prefs.LAYOUT, 0);
         boolean gauges = prefs.getInt(Prefs.STYLE, 0) == 1;
@@ -276,7 +309,8 @@ public class OverlayService extends Service {
         List<Reading> all = ordered();
         box.removeAllViews();
         bg.setCornerRadius(dp(14 * s));
-        bg.setStroke(dp(3), mainColor);
+        // Gauge design: no coloured frame, the coolant gauge shows the warning colour itself
+        bg.setStroke(gauges ? 0 : dp(3), mainColor);
 
         if (gauges) {
             box.setPadding(dp(6 * s), dp(6 * s), dp(6 * s), dp(6 * s));
@@ -289,7 +323,9 @@ public class OverlayService extends Service {
                 row.setOrientation(LinearLayout.HORIZONTAL);
                 row.setGravity(Gravity.CENTER);
                 for (Reading r : all) if (!r.id.equals("cool")) row.addView(gauge(r, 62 * s));
-                if (row.getChildCount() > 0) box.addView(row);
+                // WRAP_CONTENT: otherwise the row is only as wide as the big gauge and the outer small gauges are cut off
+                if (row.getChildCount() > 0) box.addView(row, new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
             } else {
                 box.setOrientation(layout == 1 ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
                 for (Reading r : all) box.addView(gauge(r, 86 * s));
@@ -301,7 +337,7 @@ public class OverlayService extends Service {
             box.setOrientation(LinearLayout.VERTICAL);
             box.setGravity(Gravity.CENTER_HORIZONTAL);
             box.setPadding(dp(12 * s), dp(6 * s), dp(12 * s), dp(8 * s));
-            TextView l = tv("COOLANT", 10 * s, 0xFFBBBBBB, false);
+            TextView l = tv(T.t("COOLANT", "KÜHLMITTEL"), 10 * s, 0xFFBBBBBB, false);
             l.setLetterSpacing(0.1f);
             box.addView(l);
             TextView v = tv(mainText, 26 * s, valueColor, true);
@@ -333,7 +369,7 @@ public class OverlayService extends Service {
             tile.setOrientation(LinearLayout.VERTICAL);
             tile.setGravity(Gravity.CENTER_HORIZONTAL);
             tile.setPadding(dp(8 * s), dp(2 * s), dp(8 * s), dp(4 * s));
-            TextView l = tv(r.label.toUpperCase(Locale.US), 9 * s, 0xFFBBBBBB, false);
+            TextView l = tv(r.label.toUpperCase(T.locale()), 9 * s, 0xFFBBBBBB, false);
             l.setLetterSpacing(0.08f);
             tile.addView(l);
             TextView v = tv(r.text, 20 * s, r.id.equals("cool") ? valueColor : Color.WHITE, true);
@@ -365,9 +401,18 @@ public class OverlayService extends Service {
         ui.post(this::renderOverlay);
     }
 
+    @Override public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        fit = 1f;   // screen rotated or resized: fit again
+        ui.post(this::renderOverlay);
+    }
+
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener = (sp, key) -> {
-        if (Prefs.SIZE.equals(key) || Prefs.LAYOUT.equals(key) || Prefs.STYLE.equals(key) || Prefs.ORDER.equals(key) || Prefs.TEXT.equals(key))
+        if (Prefs.SIZE.equals(key) || Prefs.LAYOUT.equals(key) || Prefs.STYLE.equals(key) || Prefs.ORDER.equals(key) || Prefs.TEXT.equals(key)
+                || (key != null && key.startsWith("show"))) {
+            fit = 1f;   // size or content changed: try the chosen size again
             ui.post(this::renderOverlay);
+        }
     };
 
     private void showTemp(int t) {
@@ -393,7 +438,7 @@ public class OverlayService extends Service {
             if (t != null) t.close();   // Adapter sofort freigeben (z. B. für BimmerLink)
             show("II", GREY);
             showExtra(new ArrayList<>());
-            status = "Paused – adapter is free";
+            status = T.t("Paused – adapter is free", "Pausiert – Adapter ist frei");
         } else {
             show("…", GREY);
         }
@@ -436,7 +481,7 @@ public class OverlayService extends Service {
         }
     }
 
-    private static String fmt(String f, double v) { return String.format(Locale.US, f, v); }
+    private static String fmt(String f, double v) { return String.format(T.locale(), f, v); }
 
     /** Ein zusätzlicher Wert: Name, PID (0 = Spannung über ATRV) und Anzeige. */
     private static final class Item {
@@ -450,11 +495,11 @@ public class OverlayService extends Service {
     }
 
     private final Item[] items = {
-            new Item("volt", Prefs.SHOW_VOLT, "Battery", 0, 0, 10, 16, 15.2),
-            new Item("boost", Prefs.SHOW_BOOST, "Boost", 0x0B, 1, 0, 2, Double.NaN),
-            new Item("iat", Prefs.SHOW_IAT, "Intake air", 0x0F, 1, -20, 80, 60),
-            new Item("rpm", Prefs.SHOW_RPM, "RPM", 0x0C, 2, 0, 5000, 4200),
-            new Item("dtc", Prefs.SHOW_DTC, "Faults", 0x01, 1, 0, 10, 1),
+            new Item("volt", Prefs.SHOW_VOLT, T.t("Battery", "Batterie"), 0, 0, 10, 16, 15.2),
+            new Item("boost", Prefs.SHOW_BOOST, T.t("Boost", "Ladedruck"), 0x0B, 1, 0, 2, Double.NaN),
+            new Item("iat", Prefs.SHOW_IAT, T.t("Intake air", "Ansaugluft"), 0x0F, 1, -20, 80, 60),
+            new Item("rpm", Prefs.SHOW_RPM, T.t("RPM", "Drehzahl"), 0x0C, 2, 0, 5000, 4200),
+            new Item("dtc", Prefs.SHOW_DTC, T.t("Faults", "Fehler"), 0x01, 1, 0, 10, 1),
     };
     private int baro = 101;   // kPa, wird ersetzt falls das Steuergerät PID 33 liefert
 
@@ -468,17 +513,17 @@ public class OverlayService extends Service {
     private void readItem(Transport t, Item it, boolean[] sup) throws Exception {
         if (it.pid == 0) {
             String r = t.command("ATRV", 2000).replace("V", "").replace(",", ".").trim();
-            try { double v = Double.parseDouble(r); it.set(fmt("%.1f V", v), v); } catch (NumberFormatException e) { it.set("n/a", Double.NaN); }
+            try { double v = Double.parseDouble(r); it.set(fmt("%.1f V", v), v); } catch (NumberFormatException e) { it.set(T.t("n/a", "n. v."), Double.NaN); }
             return;
         }
-        if (!sup[it.pid]) { it.set("n/a", Double.NaN); return; }
+        if (!sup[it.pid]) { it.set(T.t("n/a", "n. v."), Double.NaN); return; }
         int[] d = parsePid(t.command(String.format("01%02X", it.pid), 4000), it.pid, it.bytes);
         if (d == null) { it.set("–", Double.NaN); return; }
         switch (it.pid) {
             case 0x0B: { double b = Math.max(0, d[0] - baro) / 100.0; it.set(fmt("%.2f bar", b), b); break; }
             case 0x0F: it.set((d[0] - 40) + " °C", d[0] - 40); break;
-            case 0x0C: { int rpm = (d[0] * 256 + d[1]) / 4; it.set(rpm + " rpm", rpm); break; }
-            case 0x01: { int n = d[0] & 0x7F; boolean mil = (d[0] & 0x80) != 0; it.set(n + (mil ? " MIL" : ""), n); break; }
+            case 0x0C: { int rpm = (d[0] * 256 + d[1]) / 4; it.set(rpm + T.t(" rpm", " U/min"), rpm); break; }
+            case 0x01: { int n = d[0] & 0x7F; boolean mil = (d[0] & 0x80) != 0; it.set(n + (mil ? T.t(" MIL", " MKL") : ""), n); break; }
         }
     }
 
@@ -489,7 +534,7 @@ public class OverlayService extends Service {
                 case 0: { double v = 14.0 + load * 0.3; it.set(fmt("%.1f V", v), v); break; }
                 case 0x0B: { double b = load * 1.2; it.set(fmt("%.2f bar", b), b); break; }
                 case 0x0F: { int i = 15 + temp / 6; it.set(i + " °C", i); break; }
-                case 0x0C: { int r = 800 + (int) (load * 1800); it.set(r + " rpm", r); break; }
+                case 0x0C: { int r = 800 + (int) (load * 1800); it.set(r + T.t(" rpm", " U/min"), r); break; }
                 case 0x01: it.set("0", 0); break;
             }
         }
@@ -505,13 +550,13 @@ public class OverlayService extends Service {
                 showTemp(demo);
                 demoItems(demo);
                 showExtra(extraList());
-                status = "Demo mode – " + demo + " °C";
+                status = T.t("Demo mode – ", "Demo-Modus – ") + demo + " °C";
                 sleep(1000);
                 continue;
             }
 
             if (prefs.getString(Prefs.ADDRESS, "").isEmpty() && !"wifi".equals(prefs.getString(Prefs.TRANSPORT, ""))) {
-                status = "No adapter selected";
+                status = T.t("No adapter selected", "Kein Adapter ausgewählt");
                 show("--", GREY);
                 showExtra(new ArrayList<>());
                 sleep(2000);
@@ -520,7 +565,7 @@ public class OverlayService extends Service {
 
             Transport t = null;
             try {
-                status = "Connecting to " + prefs.getString(Prefs.NAME, "Adapter") + " …";
+                status = T.t("Connecting to ", "Verbinde mit ") + prefs.getString(Prefs.NAME, "Adapter") + " …";
                 show("…", GREY);
                 t = Transport.create(this, prefs);
                 current = t;
@@ -528,7 +573,7 @@ public class OverlayService extends Service {
                 if (paused) throw new InterruptedException();
                 String id = t.command("ATZ", 4000);
                 for (String c : new String[]{"ATE0", "ATL0", "ATS0", "ATH0", "ATAT1", "ATSP0"}) t.command(c, 2000);
-                status = "Adapter connected (" + id.replaceAll("\\s+", " ").trim() + "), looking for the car …";
+                status = T.t("Adapter connected (", "Adapter verbunden (") + id.replaceAll("\\s+", " ").trim() + T.t("), looking for the car …", "), suche Fahrzeug …");
 
                 // Protokollsuche (K-Line/CAN) und welche Werte das Steuergerät liefert
                 boolean[] sup = new boolean[0x41];
@@ -552,11 +597,11 @@ public class OverlayService extends Service {
                         if (v != null) {
                             fails = 0;
                             showTemp(v);
-                            status = "Connected – " + v + " °C";
+                            status = T.t("Connected – ", "Verbunden – ") + v + " °C";
                         } else {
                             fails++;
-                            status = "Unexpected answer: " + r.replaceAll("\\s+", " ");
-                            if (fails >= 5) throw new Exception("No data from the car – is the ignition on?");
+                            status = T.t("Unexpected answer: ", "Unerwartete Antwort: ") + r.replaceAll("\\s+", " ");
+                            if (fails >= 5) throw new Exception(T.t("No data from the car – is the ignition on?", "Keine Daten vom Fahrzeug – ist die Zündung an?"));
                         }
                     }
                     boolean any = false;
@@ -573,11 +618,11 @@ public class OverlayService extends Service {
                 }
             } catch (InterruptedException ignored) {
             } catch (SecurityException e) {
-                status = "Bluetooth permission missing – open the app and allow it";
+                status = T.t("Bluetooth permission missing – open the app and allow it", "Bluetooth-Berechtigung fehlt – App öffnen und erlauben");
                 show("--", GREY);
             } catch (Exception e) {
                 if (!paused) {
-                    status = "Error: " + e.getMessage();
+                    status = T.t("Error: ", "Fehler: ") + e.getMessage();
                     show("--", GREY);
                 }
             } finally {

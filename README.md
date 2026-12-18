@@ -40,6 +40,10 @@ CarPlay are running. The app interface is in German.
   invisible launcher *OBD PiP Start* for radios that open a navigation app at boot
 - **In-app update** from GitHub releases, with a daily check
 - **Demo mode** to try everything without a car
+- **Language**: English (default) or German
+- **Dark mode** settings screen
+- **Car controller**: settings usable with a rotary knob or arrow keys (e.g. iDrive/CCC controller), no touch needed
+- **Backup**: save the settings to a file and restore them
 
 ## Requirements
 
@@ -69,6 +73,15 @@ afterwards.
 | 3. Start | Allow *Display over other apps*, start or stop the overlay |
 | 4. Reliable autostart | Accessibility service for radios that block the normal autostart |
 | 5. Update | Installed version, daily check on/off, search and install updates |
+| 6. Backup | Save the settings to a file, restore them from a file |
+
+At the top of the screen: *Language / Sprache* (English or German).
+
+### Car controller
+
+The settings screen works without touch. Turning the knob (or the up/down/left/right keys) moves to the next or previous
+item, pressing it (enter/OK) clicks. The selected item has an orange frame. Whether a car's controller sends these keys
+to Android depends on the radio.
 
 ### Updates
 
@@ -110,6 +123,8 @@ screen content.
 | `Updater.java`, `InstallReceiver.java` | update from GitHub releases |
 | `BootReceiver.java`, `StartService.java`, `StarterActivity.java` | autostart |
 | `Prefs.java` | stored settings |
+| `Backup.java` | settings backup (JSON) |
+| `T.java` | English/German texts |
 | `VERSION` | version number (e.g. 26.1), used by the build |
 | `docs/vorschau.html` | browser preview with simulated values |
 

@@ -19,8 +19,8 @@ class ClassicTransport extends StreamTransport {
     @Override
     void connect() throws Exception {
         BluetoothAdapter ba = BluetoothAdapter.getDefaultAdapter();
-        if (ba == null) throw new IOException("No Bluetooth available");
-        if (!ba.isEnabled()) throw new IOException("Bluetooth is turned off");
+        if (ba == null) throw new IOException(T.t("No Bluetooth available", "Kein Bluetooth vorhanden"));
+        if (!ba.isEnabled()) throw new IOException(T.t("Bluetooth is turned off", "Bluetooth ist ausgeschaltet"));
         BluetoothDevice d = ba.getRemoteDevice(address);
         try { ba.cancelDiscovery(); } catch (SecurityException ignored) { }
         try {

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="access_desc">Startet OBD PiP automatisch nach dem Hochfahren des Radios. Liest keine Bildschirminhalte.</string>
+</resources>

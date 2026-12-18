@@ -2,6 +2,20 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.3
+
+- **Language** selectable: English (default) or German ("Language / Sprache" at the top of the settings).
+- **Dark mode** for the settings screen.
+- **Backup**: new section "6. Backup" saves all settings to a JSON file and restores them (e.g. after a reinstall or
+  on a second device).
+- **Car controller support**: the settings can be used with a rotary knob or arrow keys (e.g. iDrive/CCC controller,
+  steering-wheel or radio keys that send arrow/enter keys). The selected item gets an orange frame. The warning
+  limit is now set with − / + buttons instead of a text field.
+- Gauge design without the coloured outer frame.
+- The overlay shrinks automatically if it is larger than the screen and always stays fully on screen.
+- Fixes: classic gauge layout cut off the small gauges on narrow screens; keyboard popped up when opening the
+  settings; "Stop overlay" button text; Markdown symbols in the update notes.
+
 ## 26.2
 
 - App language is now **English** (settings, overlay labels, status and error messages, notifications).

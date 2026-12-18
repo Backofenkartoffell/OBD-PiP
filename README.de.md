@@ -41,6 +41,10 @@ oder CarPlay laufen.
   unsichtbare Starter „OBD PiP Start“ für Radios, die beim Hochfahren eine Navi-App öffnen können
 - **Update in der App** aus den GitHub-Releases, mit täglicher Prüfung
 - **Demo-Modus** zum Ausprobieren ohne Auto
+- **Sprache**: Englisch (Standard) oder Deutsch
+- **Dunkles Design** der Einstellungen
+- **Auto-Controller**: Einstellungen per Drehknopf oder Pfeiltasten bedienbar (z. B. iDrive/CCC-Controller), ohne Touch
+- **Sicherung**: Einstellungen in eine Datei speichern und wiederherstellen
 
 ## Voraussetzungen
 
@@ -55,23 +59,31 @@ oder CarPlay laufen.
 1. Die APK des neuesten Releases von der [Release-Seite](https://github.com/Backofenkartoffell/OBD-PiP/releases) (oder aus
    [`download/`](download/)) laden, auf das Radio kopieren (z. B. per USB-Stick) und installieren.
 2. App öffnen, „Geräte in der Nähe“ und „Benachrichtigungen“ erlauben.
-3. „Demo mode“ anhaken, „Start / restart overlay“ drücken und „Über anderen Apps einblenden“ erlauben.
-4. Demo-Modus aus, Adapter-Typ wählen, „Choose adapter“ drücken, Zündung an, „Start / restart overlay“.
+3. Oben „Deutsch“ wählen, „Demo-Modus (ohne Auto testen)“ anhaken, „Overlay starten / neu starten“ drücken und „Über anderen Apps einblenden“ erlauben.
+4. Demo-Modus aus, Adapter-Typ wählen, „Adapter auswählen“ drücken, Zündung an, „Overlay starten / neu starten“.
 
 Ein OBD-Adapter bedient meist nur eine App gleichzeitig. Für eine andere OBD-App das Overlay kurz antippen (Pause) und
 danach wieder antippen.
 
 ## Einrichten (in der App)
 
-Die App ist auf Englisch; die Namen der Bereiche und Knöpfe stehen deshalb so wie in der App.
+Die App startet auf Englisch; oben unter „Language / Sprache“ lässt sich Deutsch einstellen. Die Namen unten sind die der
+deutschen Oberfläche.
 
 | Bereich | Was einstellen |
 |---|---|
-| 1. OBD adapter | Adapter-Typ (Bluetooth, Bluetooth LE, WLAN) und den Adapter selbst |
-| 2. Display | Warnschwelle, Größe, Textgröße, Design, Anordnung, Werte und Reihenfolge, Warnton, Autostart, Demo-Modus |
-| 3. Start | „Über anderen Apps einblenden“ erlauben, Overlay starten oder beenden |
-| 4. Reliable autostart | Bedienungshilfe für Radios, die den normalen Autostart blockieren |
+| 1. OBD-Adapter | Adapter-Typ (Bluetooth, Bluetooth LE, WLAN) und den Adapter selbst |
+| 2. Anzeige | Warnschwelle, Größe, Textgröße, Design, Anordnung, Werte und Reihenfolge, Warnton, Autostart, Demo-Modus |
+| 3. Starten | „Über anderen Apps einblenden“ erlauben, Overlay starten oder beenden |
+| 4. Zuverlässiger Autostart | Bedienungshilfe für Radios, die den normalen Autostart blockieren |
 | 5. Update | Installierte Version, tägliche Prüfung an/aus, Updates suchen und installieren |
+| 6. Sicherung | Einstellungen in eine Datei speichern bzw. aus einer Datei wiederherstellen |
+
+### Auto-Controller
+
+Die Einstellungen gehen auch ohne Touch: Drehen am Knopf (bzw. Pfeiltasten hoch/runter/links/rechts) springt zum nächsten
+oder vorherigen Element, Drücken (Enter/OK) klickt. Das gewählte Element hat einen orangen Rahmen. Ob der Controller des
+Autos diese Tasten an Android weitergibt, hängt vom Radio ab.
 
 ### Updates
 
@@ -79,7 +91,7 @@ Versionen heißen **Jahr.Nummer**: 26.1 ist die erste Version 2026, 26.2 die zwe
 Was sich geändert hat, steht im [CHANGELOG.md](CHANGELOG.md) und auf der [Release-Seite](https://github.com/Backofenkartoffell/OBD-PiP/releases).
 
 Unter **5. Update** schaut die App bei GitHub nach einer neuen Version (automatisch einmal am Tag, abschaltbar; läuft das
-Overlay, erscheint eine Benachrichtigung) und zeigt die Änderungen. **Install update** lädt die APK herunter und
+Overlay, erscheint eine Benachrichtigung) und zeigt die Änderungen. **Update installieren** lädt die APK herunter und
 übergibt sie dem Android-Installer. Beim ersten Mal fragt Android, ob die App Updates installieren darf. Die Einstellungen
 bleiben erhalten.
 
@@ -113,6 +125,8 @@ Bildschirminhalte.
 | `Updater.java`, `InstallReceiver.java` | Update aus den GitHub-Releases |
 | `BootReceiver.java`, `StartService.java`, `StarterActivity.java` | Autostart |
 | `Prefs.java` | gespeicherte Einstellungen |
+| `Backup.java` | Sicherung der Einstellungen (JSON) |
+| `T.java` | englische/deutsche Texte |
 | `VERSION` | Versionsnummer (z. B. 26.1), wird beim Bauen verwendet |
 | `docs/vorschau.html` | Browser-Vorschau mit simulierten Werten |
 

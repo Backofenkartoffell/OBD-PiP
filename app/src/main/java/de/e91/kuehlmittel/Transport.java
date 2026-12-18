@@ -34,9 +34,9 @@ abstract class Transport {
         synchronized (buf) {
             int idx;
             while ((idx = buf.indexOf(">")) < 0) {
-                if (closed) throw new IOException("Connection lost");
+                if (closed) throw new IOException(T.t("Connection lost", "Verbindung getrennt"));
                 long rem = end - System.currentTimeMillis();
-                if (rem <= 0) throw new IOException("No answer to " + cmd);
+                if (rem <= 0) throw new IOException(T.t("No answer to ", "Keine Antwort auf ") + cmd);
                 buf.wait(Math.min(rem, 200));
             }
             String r = buf.substring(0, idx);

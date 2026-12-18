@@ -15,14 +15,14 @@ public class InstallReceiver extends BroadcastReceiver {
             Intent confirm = i.getParcelableExtra(Intent.EXTRA_INTENT);
             if (confirm != null) {
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                try { c.startActivity(confirm); } catch (Exception e) { Updater.installStatus = "Please confirm the installation"; }
+                try { c.startActivity(confirm); } catch (Exception e) { Updater.installStatus = T.t("Please confirm the installation", "Bitte Installation bestätigen"); }
             }
-            Updater.installStatus = "Please confirm the installation";
+            Updater.installStatus = T.t("Please confirm the installation", "Bitte Installation bestätigen");
         } else if (status == PackageInstaller.STATUS_SUCCESS) {
-            Updater.installStatus = "Update installed";
+            Updater.installStatus = T.t("Update installed", "Update installiert");
         } else {
             String msg = i.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
-            Updater.installStatus = "Update failed" + (msg != null ? ": " + msg : "");
+            Updater.installStatus = T.t("Update failed", "Update fehlgeschlagen") + (msg != null ? ": " + msg : "");
         }
     }
 }
