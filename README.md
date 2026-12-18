@@ -49,7 +49,7 @@ background)*:
 
 ## Features
 
-- **Coolant temperature**, always on. The frame or gauge arc changes colour: blue below 70 °C, green normal, orange just
+- **Coolant temperature**, always on. A small bar under the value (numbers) or the gauge arc changes colour: blue below 70 °C, green normal, orange just
   below the warning limit, red from the warning limit (adjustable, default 105 °C), with an optional warning tone.
 - **Extra values**, each one on or off:
   - battery voltage (measured by the adapter itself)

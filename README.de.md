@@ -56,7 +56,7 @@ Hintergrund)*:
 
 ## Funktionen
 
-- **Kühlmitteltemperatur**, immer an. Rahmen bzw. Bogen färben sich: blau unter 70 °C, grün normal, orange kurz vor der
+- **Kühlmitteltemperatur**, immer an. Ein kleiner Balken unter dem Wert (Zahlen) bzw. der Bogen färbt sich: blau unter 70 °C, grün normal, orange kurz vor der
   Warnschwelle, rot ab der Warnschwelle (einstellbar, Standard 105 °C), dazu ein optionaler Warnton.
 - **Zusatzwerte**, jeder einzeln an- und abschaltbar:
   - Batteriespannung (misst der Adapter selbst)

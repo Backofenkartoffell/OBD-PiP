@@ -2,6 +2,12 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.10
+
+- **No frame in the number design any more**: instead a small bar under the coolant temperature shows the colour
+  (blue cold, green normal, orange close to the limit, red from the limit) and fills from 40 to 130 °C. The gauge
+  design is unchanged.
+
 ## 26.9
 
 - **More standard OBD2 values** (section "4. Values and order", off by default): engine oil temperature, speed,

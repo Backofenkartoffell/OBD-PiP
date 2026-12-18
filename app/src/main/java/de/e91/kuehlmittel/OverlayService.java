@@ -323,6 +323,33 @@ public class OverlayService extends Service {
         }
     }
 
+    /**
+     * Small bar under the coolant temperature (number design): filled from 40 to 130 °C in the warning
+     * colour (blue cold, green normal, orange close to the limit, red from the limit, grey without data).
+     */
+    private android.view.View coolBar(float s) {
+        final double num = mainNum;
+        final int color = mainColor;
+        android.view.View bar = new android.view.View(this) {
+            final android.graphics.Paint pt = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(android.graphics.Canvas c) {
+                float w = getWidth(), h = getHeight(), r = h / 2f;
+                pt.setColor(0x40FFFFFF);
+                c.drawRoundRect(0, 0, w, h, r, r, pt);
+                if (Double.isNaN(num)) return;
+                float f = (float) Math.max(0.06, Math.min(1, (num - 40) / 90.0));
+                pt.setColor(color);
+                c.drawRoundRect(0, 0, w * f, h, r, r, pt);
+            }
+        };
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(56 * s), Math.max(2, dp(5 * s)));
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        lp.topMargin = dp(2 * s);
+        lp.bottomMargin = dp(3 * s);
+        bar.setLayoutParams(lp);
+        return bar;
+    }
+
     /** Zeichnet das Overlay: Design (Standard/Rundinstrumente) × Anordnung (klassisch/nebeneinander/untereinander). */
     private void buildOverlay() {
         float s = scale();
@@ -334,7 +361,9 @@ public class OverlayService extends Service {
         bg.setCornerRadius(dp(14 * s));
         bg.setColor(Prefs.overlayBackground(prefs));
         // Gauge design: no coloured frame, the coolant gauge shows the warning colour itself
-        bg.setStroke(gauges ? 0 : dp(3), mainColor);
+        // No coloured frame any more: in the gauge design the arc shows the warning colour,
+        // in the number design a small bar under the coolant temperature does
+        bg.setStroke(0, 0);
 
         if (gauges) {
             box.setPadding(dp(6 * s), dp(6 * s), dp(6 * s), dp(6 * s));
@@ -367,6 +396,7 @@ public class OverlayService extends Service {
             TextView v = tv(mainText, 26 * s, valueColor, true);
             v.setMinWidth(dp(70 * s));
             box.addView(v);
+            box.addView(coolBar(s));
             StringBuilder sb = new StringBuilder();
             for (Reading r : all) {
                 if (r.id.equals("cool")) continue;
@@ -399,6 +429,7 @@ public class OverlayService extends Service {
             TextView v = tv(r.text, 20 * s, r.id.equals("cool") ? valueColor : Color.WHITE, true);
             v.setMinWidth(dp(64 * s));
             tile.addView(v);
+            if (r.id.equals("cool")) tile.addView(coolBar(s));
             if (i > 0) {   // feine Trennlinie zwischen den Kacheln
                 android.view.View sep = new android.view.View(this);
                 sep.setBackgroundColor(0x40FFFFFF);
