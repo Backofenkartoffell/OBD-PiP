@@ -2,6 +2,15 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.9
+
+- **More standard OBD2 values** (section "4. Values and order", off by default): engine oil temperature, speed,
+  engine load, fuel level, outside temperature and throttle position. Fuel level and outside temperature are read
+  every 10 s so the other values stay fast.
+- **Values your car does not supply are marked** in the settings ("Your car does not supply this value"), based on
+  what the engine reported at the last connection.
+- Texts no longer name a particular diagnostic app; the app is meant for any car with OBD2.
+
 ## 26.8.1
 
 - **Fix**: the "Stacked" layout with numbers was much wider than its content (the separator lines stretched it to a

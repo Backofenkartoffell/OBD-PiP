@@ -58,13 +58,16 @@ background)*:
   - engine speed
   - fault memory: number of stored emission-related engine faults; in the gauge design a warning triangle that turns
     orange (faults stored) or red (check-engine light on)
+  - from version 26.9: engine oil temperature, speed, engine load, fuel level, outside temperature, throttle position
+- All values are **standard OBD2**, so the app works with any car that supplies them. After the first connection the
+  settings mark the values your car does not supply.
 - **Order** of the values freely selectable
 - **Design**: numbers or round gauges
 - **Layout**: classic (coolant large), side by side or stacked
 - **Background transparency** from solid to invisible (6 steps)
 - **Size** in 7 levels from tiny to extra large, and **text size**, set separately
 - **Position**: drag freely, or a fixed position (top/middle/bottom × left/centre/right) for radios without touch
-- **Controls**: drag to move, tap to pause (frees the adapter for other OBD apps such as BimmerLink), long press opens
+- **Controls**: drag to move, tap to pause (frees the adapter for other OBD apps), long press opens
   the settings
 - **Autostart** at boot, on a Bluetooth connection, or through the accessibility service *OBD PiP Autostart*; plus the
   invisible launcher *OBD PiP Start* for radios that open a navigation app at boot
@@ -145,8 +148,8 @@ same key as the installed app.
 
 ## Limits
 
-- Only standard OBD values (mode 01). Manufacturer-specific values, such as oil temperature without its own sensor, are
-  not possible.
+- Only standard OBD values (mode 01). Manufacturer-specific values (e.g. gearbox temperature, or oil temperature on
+  engines that do not report it over OBD2) are not possible.
 - The fault memory counts only emission-related engine faults, not airbag, ABS and so on. Read those and the fault texts
   with a full diagnostic app.
 - Older cars with K-Line are slow; the more values are shown, the less often each one updates.

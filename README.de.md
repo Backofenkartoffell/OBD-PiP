@@ -65,13 +65,16 @@ Hintergrund)*:
   - Drehzahl
   - Fehlerspeicher: Anzahl der gespeicherten abgasrelevanten Motorfehler; bei den Rundinstrumenten ein Warndreieck, das
     orange (Fehler gespeichert) oder rot (Motorkontrollleuchte an) wird
+  - ab Version 26.9: Motoröltemperatur, Geschwindigkeit, Motorlast, Tankfüllstand, Außentemperatur, Drosselklappe
+- Alle Werte sind **Standard-OBD2**, die App passt also zu jedem Auto, das sie liefert. Nach der ersten Verbindung
+  markieren die Einstellungen die Werte, die dein Auto nicht liefert.
 - **Reihenfolge** der Werte frei wählbar
 - **Design**: Zahlen oder Rundinstrumente
 - **Anordnung**: klassisch (Kühlmittel groß), nebeneinander oder untereinander
 - **Transparenz des Hintergrunds** von deckend bis unsichtbar (6 Stufen)
 - **Größe** in 7 Stufen von winzig bis sehr groß und **Textgröße**, getrennt einstellbar
 - **Position**: frei verschiebbar oder fest (oben/Mitte/unten × links/Mitte/rechts) für Radios ohne Touch
-- **Bedienung**: ziehen zum Verschieben, kurz tippen für Pause (gibt den Adapter frei, z. B. für BimmerLink), lange drücken
+- **Bedienung**: ziehen zum Verschieben, kurz tippen für Pause (gibt den Adapter frei, z. B. für eine andere OBD-App), lange drücken
   öffnet die Einstellungen
 - **Autostart** beim Hochfahren, bei einer Bluetooth-Verbindung oder über die Bedienungshilfe „OBD PiP Autostart“; dazu der
   unsichtbare Starter „OBD PiP Start“ für Radios, die beim Hochfahren eine Navi-App öffnen können
@@ -157,7 +160,8 @@ installieren, wenn es mit demselben Schlüssel signiert ist wie die installierte
 
 ## Grenzen
 
-- Nur Standard-OBD-Werte (Mode 01). Herstellerspezifische Werte wie die Öltemperatur ohne eigenen Sensor sind nicht möglich.
+- Nur Standard-OBD-Werte (Mode 01). Herstellerspezifische Werte (z. B. Getriebetemperatur oder die Öltemperatur bei
+  Motoren, die sie nicht über OBD2 melden) sind nicht möglich.
 - Der Fehlerspeicher zählt nur abgasrelevante Motorfehler, nicht Airbag, ABS usw. Diese und die Fehlertexte liest du mit
   einer vollständigen Diagnose-App.
 - Ältere Fahrzeuge mit K-Line sind langsam; je mehr Werte angezeigt werden, desto seltener wird jeder aktualisiert.
