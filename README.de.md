@@ -9,14 +9,13 @@ Musik oder CarPlay laufen.
 **[Neueste Version herunterladen](https://github.com/Backofenkartoffell/OBD-PiP/releases/latest)** ·
 [Was ist neu](CHANGELOG.md)
 
-![OBD PiP über CarPlay](docs/carplay-gauges-de-2.jpg)
+|  | Klassisch | Nebeneinander | Untereinander |
+|---|---|---|---|
+| **Zahlen** | ![Zahlen, klassisch](docs/variant-numbers-classic.jpg) | ![Zahlen, nebeneinander](docs/variant-numbers-side.jpg) | ![Zahlen, untereinander](docs/variant-numbers-stacked.jpg) |
+| **Rundinstrumente** | ![Rundinstrumente, klassisch](docs/variant-gauges-classic.jpg) | ![Rundinstrumente, nebeneinander](docs/variant-gauges-side.jpg) | ![Rundinstrumente, untereinander](docs/variant-gauges-stacked.jpg) |
 
-| Warnung: Kühlmittel zu heiß | Zahlen-Design, klassische Anordnung |
-|---|---|
-| ![Warnung über CarPlay](docs/carplay-warning-en-2.jpg) | ![Zahlen über CarPlay](docs/carplay-standard-en-2.jpg) |
-
-<sub>Screenshots über CarPlay mit Demo-Werten. Die kleinen Bilder, Animationen und Einstellungsbilder zeigen die
-englische Oberfläche.</sub>
+<sub>Alle Designs und Anordnungen über CarPlay, mit Demo-Werten. Die Farbe zeigt die Kühlmitteltemperatur: grün normal,
+rot ab der Warnschwelle. Bilder und Animationen zeigen die englische Oberfläche.</sub>
 
 ## Schnellstart
 
@@ -63,9 +62,9 @@ OBD-App), nochmal antippen macht weiter.
 
 | Ziehen mit Touch | Feste Position ohne Touch |
 |---|---|
-| ![Overlay verschieben](docs/carplay-drag.gif) | ![Feste Positionen](docs/carplay-fixed.gif) |
+| ![Overlay verschieben](docs/anim-drag.gif) | ![Feste Positionen](docs/anim-fixed.gif) |
 | **7 Größen**, von *Winzig* bis *Sehr groß* | **Transparenz**, von deckend bis ohne Hintergrund |
-| ![Overlay-Größen](docs/carplay-sizes.gif) | ![Transparenz des Hintergrunds](docs/carplay-transparency.gif) |
+| ![Overlay-Größen](docs/anim-sizes.gif) | ![Transparenz des Hintergrunds](docs/anim-transparency.gif) |
 
 ## Voraussetzungen
 

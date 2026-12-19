@@ -9,13 +9,13 @@ or CarPlay are running.
 **[Download the latest version](https://github.com/Backofenkartoffell/OBD-PiP/releases/latest)** ·
 [What's new](CHANGELOG.md)
 
-![OBD PiP over CarPlay](docs/carplay-gauges-en-2.jpg)
+|  | Classic | Side by side | Stacked |
+|---|---|---|---|
+| **Numbers** | ![Numbers, classic](docs/variant-numbers-classic.jpg) | ![Numbers, side by side](docs/variant-numbers-side.jpg) | ![Numbers, stacked](docs/variant-numbers-stacked.jpg) |
+| **Gauges** | ![Gauges, classic](docs/variant-gauges-classic.jpg) | ![Gauges, side by side](docs/variant-gauges-side.jpg) | ![Gauges, stacked](docs/variant-gauges-stacked.jpg) |
 
-| Warning: coolant too hot | Numbers design, classic layout |
-|---|---|
-| ![Warning over CarPlay](docs/carplay-warning-en-2.jpg) | ![Numbers over CarPlay](docs/carplay-standard-en-2.jpg) |
-
-<sub>Screenshots over CarPlay with demo values.</sub>
+<sub>All designs and layouts over CarPlay, with demo values. The colour shows the coolant temperature: green normal,
+red from the warning limit.</sub>
 
 ## Quick start
 
@@ -60,9 +60,9 @@ to continue.
 
 | Drag with touch | Fixed position without touch |
 |---|---|
-| ![Dragging the overlay](docs/carplay-drag.gif) | ![Fixed positions](docs/carplay-fixed.gif) |
+| ![Dragging the overlay](docs/anim-drag.gif) | ![Fixed positions](docs/anim-fixed.gif) |
 | **7 sizes**, from *Tiny* to *Extra large* | **Transparency**, from solid to no background |
-| ![Overlay sizes](docs/carplay-sizes.gif) | ![Background transparency](docs/carplay-transparency.gif) |
+| ![Overlay sizes](docs/anim-sizes.gif) | ![Background transparency](docs/anim-transparency.gif) |
 
 ## Requirements
 
