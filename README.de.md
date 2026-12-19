@@ -16,11 +16,11 @@ oder CarPlay laufen.
 
 Echte Screenshots von einem Android-Gerät mit CarPlay, darüber OBD PiP (Demo-Werte):
 
-![OBD PiP über CarPlay](docs/carplay-gauges-de.jpg)
+![OBD PiP über CarPlay](docs/carplay-gauges-de-2.jpg)
 
 | Warnung: Kühlmittel zu heiß | Zahlen-Design, klassische Anordnung |
 |---|---|
-| ![Warnung über CarPlay](docs/carplay-warning-en.jpg) | ![Zahlen über CarPlay](docs/carplay-standard-en.jpg) |
+| ![Warnung über CarPlay](docs/carplay-warning-en-2.jpg) | ![Zahlen über CarPlay](docs/carplay-standard-en-2.jpg) |
 
 <sub>Die beiden kleinen Bilder zeigen die englische Oberfläche.</sub>
 

@@ -93,18 +93,35 @@ class GaugeView extends View {
         p.setTextAlign(Paint.Align.CENTER);
         p.setTypeface(Typeface.DEFAULT_BOLD);
         p.setColor(textColor);
-        float ts = size * 0.19f * textScale;
+        // Number large, unit (bar, V, °C …) smaller next to it, both kept inside the arc
+        int sp = text.lastIndexOf(' ');
+        String num = sp > 0 ? text.substring(0, sp) : text;
+        String unit = sp > 0 ? text.substring(sp) : "";
+        float ts = size * 0.19f * textScale, us = 0.62f;
+        p.setTextAlign(Paint.Align.LEFT);
         p.setTextSize(ts);
-        float tw = p.measureText(text), maxW = r * 1.45f;
-        if (tw > maxW) p.setTextSize(ts * maxW / tw);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(size * 0.045f);
-        p.setStrokeJoin(Paint.Join.ROUND);
-        p.setColor(0xFF101010);
-        cv.drawText(text, cx, cy + r * 0.52f, p);   // dunkler Rand, damit der Zeiger die Zahl nicht verdeckt
-        p.setStyle(Paint.Style.FILL);
-        p.setColor(textColor);
-        cv.drawText(text, cx, cy + r * 0.52f, p);
+        float nw = p.measureText(num);
+        p.setTextSize(ts * us);
+        float uw = p.measureText(unit);
+        float maxW = r * 1.2f;
+        if (nw + uw > maxW) { float k = maxW / (nw + uw); ts *= k; nw *= k; uw *= k; }
+        float x0 = cx - (nw + uw) / 2, ty = cy + r * 0.52f;
+        for (int pass = 0; pass < 2; pass++) {
+            if (pass == 0) {   // dark outline first, so the needle does not hide the value
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(size * 0.045f);
+                p.setStrokeJoin(Paint.Join.ROUND);
+                p.setColor(0xFF101010);
+            } else {
+                p.setStyle(Paint.Style.FILL);
+                p.setColor(textColor);
+            }
+            p.setTextSize(ts);
+            cv.drawText(num, x0, ty, p);
+            p.setTextSize(ts * us);
+            cv.drawText(unit, x0 + nw, ty, p);
+        }
+        p.setTextAlign(Paint.Align.CENTER);
 
         p.setTypeface(Typeface.DEFAULT);
         p.setColor(0xFFBBBBBB);

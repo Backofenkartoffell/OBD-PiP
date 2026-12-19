@@ -314,12 +314,26 @@ public class OverlayService extends Service {
         }
         x = Math.max(0, Math.min(x, dm.widthPixels - size[0]));
         y = Math.max(0, Math.min(y, dm.heightPixels - size[1]));
-        // Exact size instead of WRAP_CONTENT: the separator lines (MATCH_PARENT) would otherwise stretch
-        // the stacked layout to a large part of the screen width.
-        boolean resized = lp.width != size[0] || lp.height != size[1];
-        if (resized || x != lp.x || y != lp.y) {
-            lp.width = size[0]; lp.height = size[1]; lp.x = x; lp.y = y;
+        // Set the window size ourselves: a WRAP_CONTENT overlay window does not grow when a value gets
+        // longer (e.g. 99 -> 110 °C), and the text would wrap and be cut off. A little slack keeps
+        // rounding from wrapping the text.
+        int w = size[0] + dp(4), hgt = size[1] + dp(2);
+        if (x != lp.x || y != lp.y || w != lp.width || hgt != lp.height) {
+            lp.x = x; lp.y = y; lp.width = w; lp.height = hgt;
             wm.updateViewLayout(box, lp);
+        }
+    }
+
+    /**
+     * Thin line between the values. Unlike a plain View it takes no room of its own when the overlay
+     * measures itself, so it never stretches the overlay; it only fills the width (or height) the values need.
+     */
+    private static final class Separator extends android.view.View {
+        Separator(Context c) { super(c); }
+        @Override protected void onMeasure(int w, int h) {
+            int mw = MeasureSpec.getMode(w) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(w) : 0;
+            int mh = MeasureSpec.getMode(h) == MeasureSpec.EXACTLY ? MeasureSpec.getSize(h) : 0;
+            setMeasuredDimension(mw, mh);
         }
     }
 
@@ -348,6 +362,17 @@ public class OverlayService extends Service {
         lp.bottomMargin = dp(3 * s);
         bar.setLayoutParams(lp);
         return bar;
+    }
+
+    /**
+     * Layout params that let a text take the width it needs. A vertical LinearLayout would otherwise give
+     * its children MATCH_PARENT, and they end up as narrow as the coolant bar, so "110 °C" wrapped.
+     */
+    private static LinearLayout.LayoutParams wrap(int gravity) {
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        p.gravity = gravity;
+        return p;
     }
 
     /** Zeichnet das Overlay: Design (Standard/Rundinstrumente) × Anordnung (klassisch/nebeneinander/untereinander). */
@@ -392,22 +417,31 @@ public class OverlayService extends Service {
             box.setPadding(dp(12 * s), dp(6 * s), dp(12 * s), dp(8 * s));
             TextView l = tv(T.t("COOLANT", "KÜHLMITTEL"), 10 * s, 0xFFBBBBBB, false);
             l.setLetterSpacing(0.1f);
-            box.addView(l);
+            box.addView(l, wrap(Gravity.CENTER_HORIZONTAL));
             TextView v = tv(mainText, 26 * s, valueColor, true);
             v.setMinWidth(dp(70 * s));
-            box.addView(v);
+            box.addView(v, wrap(Gravity.CENTER_HORIZONTAL));
             box.addView(coolBar(s));
-            StringBuilder sb = new StringBuilder();
+            // Each value on two lines: the name small and grey, below it the value with its unit
+            android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
             for (Reading r : all) {
                 if (r.id.equals("cool")) continue;
                 if (sb.length() > 0) sb.append('\n');
-                sb.append(r.label).append("  ").append(r.text);
+                int a = sb.length();
+                sb.append(r.label);
+                sb.setSpan(new android.text.style.RelativeSizeSpan(0.8f), a, sb.length(), 0);
+                sb.setSpan(new android.text.style.ForegroundColorSpan(0xFFBBBBBB), a, sb.length(), 0);
+                sb.append('\n');
+                int b = sb.length();
+                sb.append(r.text);
+                sb.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), b, sb.length(), 0);
             }
             if (sb.length() > 0) {
-                TextView x = tv(sb.toString(), 12 * s, 0xFFE0E0E0, false);
+                TextView x = tv("", 12 * s, 0xFFFFFFFF, false);
+                x.setText(sb);
                 x.setGravity(Gravity.START);
                 x.setLineSpacing(0, 1.1f);
-                box.addView(x);
+                box.addView(x, wrap(Gravity.START));
             }
             return;
         }
@@ -425,13 +459,13 @@ public class OverlayService extends Service {
             tile.setPadding(dp(8 * s), dp(2 * s), dp(8 * s), dp(4 * s));
             TextView l = tv(r.label.toUpperCase(T.locale()), 9 * s, 0xFFBBBBBB, false);
             l.setLetterSpacing(0.08f);
-            tile.addView(l);
+            tile.addView(l, wrap(Gravity.CENTER_HORIZONTAL));
             TextView v = tv(r.text, 20 * s, r.id.equals("cool") ? valueColor : Color.WHITE, true);
             v.setMinWidth(dp(64 * s));
-            tile.addView(v);
+            tile.addView(v, wrap(Gravity.CENTER_HORIZONTAL));
             if (r.id.equals("cool")) tile.addView(coolBar(s));
             if (i > 0) {   // feine Trennlinie zwischen den Kacheln
-                android.view.View sep = new android.view.View(this);
+                android.view.View sep = new Separator(this);
                 sep.setBackgroundColor(0x40FFFFFF);
                 box.addView(sep, horizontal ? new LinearLayout.LayoutParams(dp(1), LinearLayout.LayoutParams.MATCH_PARENT)
                         : new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1)));

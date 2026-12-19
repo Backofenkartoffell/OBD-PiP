@@ -2,6 +2,15 @@
 
 Versions are named **year.number** (26.1, 26.2, …; bug fixes 26.2.1). Older versions used 1.x.
 
+## 26.11
+
+- **Classic number layout**: each value now shows its name and, on the next line, the value with its unit
+  (e.g. "Boost" / "0.50 bar").
+- **No more wrapped values**: the overlay now grows with its content, so "110 °C" no longer breaks into two lines and
+  the last value is no longer cut off.
+- **Gauges**: the unit is drawn smaller next to the number, so values like "0.69 bar" fit inside the arc.
+- New example images in the README.
+
 ## 26.10
 
 - **No frame in the number design any more**: instead a small bar under the coolant temperature shows the colour

@@ -15,11 +15,11 @@ CarPlay are running. The app interface is in English or German.
 
 Real screenshots from an Android device showing CarPlay, with OBD PiP on top (demo values):
 
-![OBD PiP over CarPlay](docs/carplay-gauges-en.jpg)
+![OBD PiP over CarPlay](docs/carplay-gauges-en-2.jpg)
 
 | Warning: coolant too hot | Numbers design, classic layout |
 |---|---|
-| ![Warning over CarPlay](docs/carplay-warning-en.jpg) | ![Numbers over CarPlay](docs/carplay-standard-en.jpg) |
+| ![Warning over CarPlay](docs/carplay-warning-en-2.jpg) | ![Numbers over CarPlay](docs/carplay-standard-en-2.jpg) |
 
 ### Moving the overlay
 
